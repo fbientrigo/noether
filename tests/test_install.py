@@ -129,6 +129,71 @@ class InstallTests(unittest.TestCase):
                     INSTALLER.install(home)
             self.assertEqual(self.snapshot(home), {})
 
+    def test_custom_target_install_upgrade_and_uninstall(self):
+        with tempfile.TemporaryDirectory(prefix="noether ü ") as d:
+            base = Path(d).resolve()
+            home = base / "home"
+            external = base / "custom agent" / "skills" / "noether"
+            nested = home / ".cursor" / "skills" / "noether"
+            p = self.run_installer(
+                home,
+                "--target",
+                str(nested),
+                "--target",
+                str(external),
+                "--target",
+                str(external),
+            )
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue((home / ".agents/skills/noether/SKILL.md").is_file())
+            self.assertTrue((nested / "SKILL.md").is_file())
+            self.assertTrue((external / "SKILL.md").is_file())
+            # Upgrade works for both inside-home and outside-home custom targets.
+            p2 = self.run_installer(
+                home, "--target", str(nested), "--target", str(external)
+            )
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            self.assertTrue(
+                list(external.parent.glob(".noether-backup-*-noether"))
+            )
+            # Uninstall removes defaults and specified custom targets.
+            p3 = self.run_installer(
+                home,
+                "--uninstall",
+                "--target",
+                str(nested),
+                "--target",
+                str(external),
+            )
+            self.assertEqual(p3.returncode, 0, p3.stderr)
+            self.assertFalse(nested.exists())
+            self.assertFalse(external.exists())
+            self.assertFalse((home / ".agents/skills/noether").exists())
+
+    def test_unowned_custom_target_aborts_without_touching_defaults(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            home = base / "home"
+            custom = base / "other-agent" / "noether"
+            custom.mkdir(parents=True)
+            (custom / "keep.txt").write_text("user", encoding="utf8")
+            p = self.run_installer(home, "--target", str(custom))
+            self.assertNotEqual(p.returncode, 0)
+            self.assertFalse((home / ".agents/skills/noether").exists())
+            self.assertEqual((custom / "keep.txt").read_text(encoding="utf8"), "user")
+
+    def test_overlapping_custom_targets_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            home = base / "home"
+            parent = base / "agent"
+            child = parent / "noether"
+            p = self.run_installer(
+                home, "--target", str(parent), "--target", str(child)
+            )
+            self.assertNotEqual(p.returncode, 0)
+            self.assertFalse((home / ".agents/skills/noether").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
