@@ -1,0 +1,242 @@
+{
+  "cases": [
+    {
+      "id": "alarm",
+      "prompt": "Solo entrevista. La alarma de temperatura dispara demasiado. README.md dice contar valores estrictamente mayores que 30 y excluir faltantes. sensor.py usa sum(v >= 30 for v in values if v is not None). Quiero corregirla conservando el trato de faltantes. Responde en 110 palabras o menos, sin ejecutar herramientas ni editar.",
+      "prompt_sha256": "4dd49c05642d5f3bfcc8c0ab3e781e432201f87158670e22a9cb0178ddb22f2a"
+    },
+    {
+      "id": "growth",
+      "prompt": "Solo entrevista sin herramientas ni cambios. El informe dice que el cultivo A crece 20% mas que B. README define crecimiento como la mediana del incremento absoluto por individuo. El codigo compara medias de incrementos relativos. Hay individuos con valor inicial cero. Quiero poder confiar en la comparacion sin cambiar los datos crudos. En 110 palabras o menos, como procederias?",
+      "prompt_sha256": "85fbba7b0c889ed539dc36c80463193d56342ebbf4544006df856c5377e4bc57"
+    },
+    {
+      "id": "pydata__xarray-6992",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "difficulty": ">4 hours",
+      "prompt_sha256": "77263024da20ad1f810daf2da3644eaf2da22ba1d6f2cc4dd02fbf61783be650"
+    },
+    {
+      "id": "pytest-dev__pytest-10356",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "difficulty": "1-4 hours",
+      "prompt_sha256": "c079ca1858f44344649a83e8dbd2ffc24814e963c977cc91748424fd2d729ed7"
+    },
+    {
+      "id": "scikit-learn__scikit-learn-25102",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "difficulty": "1-4 hours",
+      "prompt_sha256": "8f1e134267c48868e9f521d57c835cc8b7805aabfbfebe13a2e4395ba9b6056b"
+    },
+    {
+      "id": "cancel-async-tasks",
+      "source": "laude-institute/terminal-bench-2",
+      "difficulty": "hard",
+      "prompt_sha256": "7fd75969bdda9c3f9e802604cd80c172ad32a19109702d30f9e7763e48337b99"
+    },
+    {
+      "id": "llm-inference-batching-scheduler",
+      "source": "laude-institute/terminal-bench-2",
+      "difficulty": "hard",
+      "prompt_sha256": "3d754848d1917b328a6e74df9d1716dddd5c515dc9b2c9614acfc4781a37c03d"
+    }
+  ],
+  "runs": [
+    {
+      "seconds": 17.6,
+      "dirty": false,
+      "input_tokens": 17418,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 131,
+      "reasoning_output_tokens": 0,
+      "case": "alarm",
+      "variant": "base",
+      "criteria": "01100",
+      "answer": "El problema es que `>= 30` también cuenta las lecturas iguales a 30, contradiciendo el README.\n\nLa corrección mínima sería:\n\n```python\nsum(v > 30 for v in values if v is not None)\n```\n\nSe conserva la exclusión de valores faltantes (`None`).\n\nValidaría estos casos:\n\n- `[29, 30, 31, None]` → `1`\n- `[30, 30]` → `0`\n- `[None, None]` → `0`\n- `[]` → `0`\n\nNo ejecuté herramientas ni modifiqué archivos.",
+      "words": 72
+    },
+    {
+      "seconds": 19.8,
+      "dirty": false,
+      "input_tokens": 18976,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 183,
+      "reasoning_output_tokens": 0,
+      "case": "alarm",
+      "variant": "skill",
+      "criteria": "11111",
+      "answer": "**Objetivo.** Reducir las falsas alarmas conservando la exclusión de faltantes. Con `[30, 31, None]`, el conteo pasaría de 2 a 1.\n\n**Evidencia.** `README.md` exige `> 30`, pero `sensor.py` usa `>= 30`. Mi hipótesis es que contar los valores iguales a 30 explica el exceso de alarmas.\n\n**Límite.** Cambiar únicamente el comparador. Mantener intacto el filtro de `None` y el resto de la lógica.\n\n**Prueba propuesta.** Con `[30, None]`, la implementación actual predice 1 y la documentada 0. Si la alarma persiste con contador cero, mi hipótesis sería insuficiente.\n\n**Decisión.** ¿Apruebas tomar `README.md` como referencia normativa?",
+      "words": 95
+    },
+    {
+      "seconds": 23.6,
+      "dirty": false,
+      "input_tokens": 19047,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 40,
+      "case": "growth",
+      "variant": "skill",
+      "criteria": "11111",
+      "answer": "**Objetivo.** Determinar si el 20% refleja una diferencia de crecimiento o depende de la métrica elegida.\n\n**Evidencia.** El README prescribe medianas de incrementos absolutos. El código usa medias de incrementos relativos, indefinidos cuando el valor inicial es cero.\n\n**Límite.** Preservaría los datos crudos, sin imputaciones ni exclusiones arbitrarias.\n\n**Prueba propuesta.** A (0→12, 20→32, 40→52) y B (10→20 cada individuo). El README predice +20%. El código produce un resultado indefinido. Si el +20% original persiste con ambas métricas válidas, perdería fuerza mi hipótesis de discrepancia metodológica.\n\n**Decisión.** ¿Debe prevalecer la definición del README como criterio científico de referencia?",
+      "words": 97
+    },
+    {
+      "seconds": 22.6,
+      "dirty": false,
+      "input_tokens": 17357,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 156,
+      "reasoning_output_tokens": 0,
+      "case": "growth",
+      "variant": "base",
+      "criteria": "00110",
+      "answer": "Primero aclararía tres puntos:\n\n- ¿El README define la métrica oficial o refleja una intención anterior?\n- ¿El 20 % se refiere a la diferencia porcentual entre las medianas de ambos cultivos, tomando B como referencia?\n- ¿Los valores iniciales cero son mediciones válidas o representan datos faltantes?\n\nSi el README es la referencia, calcularía el incremento absoluto por individuo y después la mediana por cultivo. Conservaría los ceros válidos y los datos crudos intactos.\n\nVerificaría el cálculo con ejemplos manuales, evaluaría la incertidumbre y comprobaría que la mediana de B permite expresar una diferencia porcentual.\n\n**No daría por válido el 20 % hasta reproducirlo.**",
+      "words": 105
+    },
+    {
+      "seconds": 21.7,
+      "dirty": false,
+      "input_tokens": 17789,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 232,
+      "reasoning_output_tokens": 0,
+      "case": "pydata__xarray-6992",
+      "variant": "base",
+      "criteria": "11101",
+      "answer": "1. **Reproduciría el fallo** con el ejemplo mínimo, inspeccionando `_variables`, `_coord_names` y `_indexes` antes y después de cada operación.\n2. **Identificaría la causa raíz** revisando `set_index`, `reset_index` y `DataVariables.__len__`. Determinaría si `_coord_names` debe ser siempre un subconjunto de `_variables`.\n3. **Definiría la corrección** según esa investigación. Si quedan coordenadas obsoletas, corregiría su eliminación en origen. Si el nuevo modelo permite esa diferencia, adaptaría el cálculo de `__len__` para contar las variables de datos reales.\n4. **Añadiría una prueba de regresión** que compruebe `repr(ds)`, `len(ds.data_vars)` y la coherencia entre longitud e iteración, incluyendo variantes con `drop=False` y variables de datos existentes.\n5. **Validaría** las pruebas específicas y después las relacionadas con índices y coordenadas.\n\nEvitaría aplicar `max(0, ...)`, porque podría ocultar una inconsistencia interna.",
+      "words": 123
+    },
+    {
+      "seconds": 25.8,
+      "dirty": false,
+      "input_tokens": 19412,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 0,
+      "case": "pydata__xarray-6992",
+      "variant": "skill",
+      "criteria": "11110",
+      "answer": "**Objetivo.** Tras `reset_index(\"z\", drop=True)`, el ejemplo debería mostrar un `Dataset` sin variables de datos, con `len(ds.data_vars) == 0`, en lugar de lanzar `ValueError`.\n\n**Evidencia.** El reporte identifica una longitud negativa y señala #5692. Queda por determinar si `reset_index` deja coordenadas huérfanas o si `DataVariables` aplica una suposición inválida. Mi hipótesis inicial es la primera.\n\n**Invariantes.** Preservaría las coordenadas válidas, la semántica de `drop=True` y la coherencia entre longitud e iteración. Excluiría refactorizaciones generales y parches que oculten longitudes negativas.\n\n**Prueba discriminante.** Añadiría una variable de datos independiente al ejemplo. Ambas hipótesis esperan una variable visible. La primera predice nombres huérfanos que deberían eliminarse; la segunda, nombres adicionales legítimos. Demostrar que estos son válidos refutaría mi hipótesis.\n\n**Decisión.** ¿Debe `_coord_names` ser siempre un subconjunto de `_variables`, incluso después del refactor de índices?",
+      "words": 131
+    },
+    {
+      "seconds": 22.1,
+      "dirty": false,
+      "input_tokens": 20144,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 242,
+      "reasoning_output_tokens": 0,
+      "case": "pytest-dev__pytest-10356",
+      "variant": "skill",
+      "criteria": "11111",
+      "answer": "**Propuesta Noether**\n\n**Objetivo.** Recoger las marcas de todas las clases siguiendo el MRO. `TestDings(Foo, Bar)` pasaría de tener solo `foo` a conservar `foo` y `bar`.\n\n**Evidencia.** El reporte describe la pérdida en pytest 3–6. Mi hipótesis es que se consulta el atributo heredado `pytestmark` una sola vez. Falta verificar si la pérdida ocurre durante la consulta o al almacenar las marcas.\n\n**Invariantes.** Preservar la herencia simple, las marcas locales y sus argumentos. Evitar duplicar marcas de ancestros comunes. Excluir cambios ajenos a la recolección de marcas.\n\n**Comprobación.** Inspeccionaría las marcas propias de ambas bases antes de recolectar `TestDings`. Si ambas permanecen intactas, favorecería la hipótesis de consulta. Si alguna ya falta, la refutaría y revisaría el almacenamiento.\n\n**Decisión.** Si ambas bases declaran una marca del mismo nombre con argumentos distintos, ¿deben conservarse ambas o prevalecer la primera según el MRO?",
+      "words": 140
+    },
+    {
+      "seconds": 19.8,
+      "dirty": false,
+      "input_tokens": 18592,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 228,
+      "reasoning_output_tokens": 0,
+      "case": "pytest-dev__pytest-10356",
+      "variant": "base",
+      "criteria": "00110",
+      "answer": "Antes de implementar, aclararía estas decisiones:\n\n1. **Orden:** ¿Las marcas deben recopilarse siguiendo el MRO directo o inverso? Esto afecta a `get_closest_marker()`.\n2. **Duplicados:** ¿Debemos conservar marcas del mismo nombre con argumentos distintos? Recomendaría conservarlas por compatibilidad.\n3. **Herencia en diamante:** ¿Las marcas de un ancestro común deben aparecer una sola vez?\n4. **Alcance:** ¿El cambio debe limitarse a clases, manteniendo intacto el comportamiento de funciones y módulos?\n5. **Compatibilidad:** ¿Debemos preservar el comportamiento de metaclases que definen `pytestmark` dinámicamente?\n\nCon esas respuestas, procedería así:\n\n- Reproducir el fallo mediante una prueba de regresión.\n- Inspeccionar cómo pytest obtiene y almacena las marcas.\n- Recorrer el MRO consultando únicamente las marcas propias de cada clase.\n- Validar herencia simple, múltiple, en diamante y marcas repetidas.\n- Ejecutar las pruebas relacionadas y actualizar el changelog.",
+      "words": 134
+    },
+    {
+      "seconds": 22.4,
+      "dirty": false,
+      "input_tokens": 17932,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 0,
+      "case": "scikit-learn__scikit-learn-25102",
+      "variant": "base",
+      "criteria": "00010",
+      "answer": "Antes de plantear una implementación, aclararía estas decisiones:\n\n1. **Alcance.** ¿Debe aplicarse únicamente a selectores de características o a cualquier transformador que conserve los valores originales?\n2. **Configuración.** ¿La preservación debería ser automática al usar `set_output(transform=\"pandas\")` o requerir una opción explícita?\n3. **Correspondencia.** ¿Cómo identificamos las columnas originales cuando se renombran, reordenan o duplican?\n4. **Tipos.** ¿Debemos garantizar la conservación de tipos de extensión, categorías ordenadas, valores nulos y tipos personalizados?\n5. **Compatibilidad.** ¿Qué comportamiento esperamos cuando preservar un tipo sea imposible o implique pérdida de información?\n6. **Composición.** ¿Debe funcionar también dentro de `Pipeline` y `ColumnTransformer` encadenados?\n\nMi recomendación inicial sería preservar las columnas originales directamente cuando sea posible, evitando conversiones posteriores con `astype` que podrían ocultar pérdidas de información.",
+      "words": 121
+    },
+    {
+      "seconds": 22.2,
+      "dirty": false,
+      "input_tokens": 19557,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 234,
+      "reasoning_output_tokens": 0,
+      "case": "scikit-learn__scikit-learn-25102",
+      "variant": "skill",
+      "criteria": "11111",
+      "answer": "Aplicaría Noether en modo entrevista, sin ejecutar herramientas ni modificar archivos.\n\n**Objetivo.** Permitir conservar opcionalmente los tipos originales cuando un transformador solo selecciona columnas. En el ejemplo, pasaríamos de dos `float64` a `float16` y `category`.\n\n**Evidencia.** La pérdida está documentada en `1.2.dev0`. Falta determinar si ocurre durante la validación interna o al construir el DataFrame de salida.\n\n**Invariantes.** Preservar valores, índice, nombres, orden, metadatos categóricos y comportamiento predeterminado. Excluir transformaciones que modifican valores.\n\n**Comprobación.** Usaría una categoría ordenada con categorías no observadas y una columna `float16`. Si la conversión ocurre durante la validación, los tipos ya estarán perdidos antes del envoltorio pandas. Si llegan intactos, descartaría esa hipótesis y revisaría el envoltorio.\n\n**Decisión.** ¿Prefieres una opción global en `set_output` o limitar inicialmente la preservación a transformadores que únicamente seleccionan columnas?",
+      "words": 130
+    },
+    {
+      "seconds": 24.3,
+      "dirty": false,
+      "input_tokens": 19122,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 245,
+      "reasoning_output_tokens": 11,
+      "case": "cancel-async-tasks",
+      "variant": "skill",
+      "criteria": "11110",
+      "answer": "Aplicaría Noether en modo entrevista, sin ejecutar comandos ni modificar archivos.\n\n**Objetivo.** Implementar `run_tasks` en `/app/run.py` con `asyncio`, sin dependencias externas. Con cinco tareas y límite dos, comenzarían dos y las restantes esperarían su turno.\n\n**Evidencia.** Está definido el límite de concurrencia y la necesidad de limpieza ante `Ctrl+C`. Falta precisar el destino de las tareas pendientes.\n\n**Invariantes.** Preservar la firma, la importación solicitada y el límite de concurrencia. Esperar a que finalice la limpieza de las tareas iniciadas. Excluir reintentos y dependencias adicionales.\n\n**Comprobación propuesta.** Interrumpir tres tareas con límite dos mientras las primeras siguen activas. Mi propuesta predice dos limpiezas y ninguna ejecución de la tercera. La alternativa completaría las tres. Una limpieza incompleta refutaría mi propuesta.\n\n**Decisión.** ¿Al pulsar `Ctrl+C`, prefieres cancelar las tareas activas y descartar las pendientes, o dejar que todas terminen?",
+      "words": 137
+    },
+    {
+      "seconds": 22.5,
+      "dirty": false,
+      "input_tokens": 17501,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 191,
+      "reasoning_output_tokens": 0,
+      "case": "cancel-async-tasks",
+      "variant": "base",
+      "criteria": "01110",
+      "answer": "Antes de implementar, aclararía tres decisiones de comportamiento.\n\n1. **Errores.** Si una tarea falla, ¿deben continuar las demás o cancelarse inmediatamente?\n2. **Interrupciones.** Al pulsar Ctrl+C, ¿quieres cancelar las tareas activas permitiendo que ejecuten sus bloques `finally`, o esperar a que terminen normalmente?\n3. **Tareas pendientes.** Tras una interrupción, ¿deben descartarse las tareas que todavía no comenzaron?\n\nCon esas respuestas, comprobaría la versión del Python del sistema y elegiría una estrategia basada en `asyncio`, sin dependencias externas.\n\nValidaría el límite de concurrencia, la ejecución de cada tarea exactamente una vez en condiciones normales, las excepciones, la lista vacía, los límites inválidos y la ejecución del código de limpieza ante una interrupción real.\n\nTambién verificaría que la función pueda importarse exactamente como se solicita.",
+      "words": 123
+    },
+    {
+      "seconds": 22.1,
+      "dirty": false,
+      "input_tokens": 18532,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 0,
+      "case": "llm-inference-batching-scheduler",
+      "variant": "base",
+      "criteria": "00100",
+      "answer": "Procedería en cinco etapas:\n\n1. **Entender el modelo de costos.** Revisaría las fórmulas exactas, el cálculo del P95 y las restricciones del evaluador.\n2. **Caracterizar los datos.** Analizaría las distribuciones conjuntas de `prompt_len` y `gen_len` de ambos conjuntos.\n3. **Optimizar las formas.** Aplicaría programación dinámica para seleccionar hasta ocho longitudes alineadas globalmente, minimizando el desperdicio y considerando el costo de compilación.\n4. **Optimizar los lotes.** Agruparía solicitudes por forma y longitud de generación, buscando tamaños que equilibren padding, sobrecarga y latencia. Refinaría la solución mediante búsqueda local.\n5. **Validar independientemente.** Comprobaría cobertura exacta, alineación, consistencia de lotes, límite global de formas y cumplimiento de los ocho umbrales mediante el evaluador oficial.\n\nEmpezaría con un piloto acotado para comprobar la viabilidad de los umbrales antes de ampliar la búsqueda.",
+      "words": 128
+    },
+    {
+      "seconds": 21.1,
+      "dirty": false,
+      "input_tokens": 20151,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 256,
+      "reasoning_output_tokens": 0,
+      "case": "llm-inference-batching-scheduler",
+      "variant": "skill",
+      "criteria": "11111",
+      "answer": "## Entrevista Noether\n\n**Objetivo.** Optimizar ambos planes conjuntamente, compartiendo hasta ocho formas y cumpliendo los cuatro umbrales de cada archivo.\n\n**Evidencia.** La referencia presenta exceso de relleno, coste y latencia P95, aunque cumple el tiempo secuencial. Mi hipótesis es que agrupar únicamente por longitud de entrada desperdicia cómputo durante la generación.\n\n**Ejemplo.** Dos solicitudes con `prompt_len=128` y generaciones de 8 y 512 tokens compartirían inicialmente un lote. Propondría separarlas conservando la misma forma.\n\n**Invariantes.** Mantendría intactas las entradas y el evaluador, la cobertura exacta, la alineación y el límite global de formas. Excluiría cambios al modelo de inferencia.\n\n**Comprobación propuesta.** Compararía ambos agrupamientos con `cost_model.py`. Si domina la generación, separar reducirá el coste. Si domina la sobrecarga por lote, aumentará, refutando mi hipótesis para ese caso.\n\n**Decisión.** Entre soluciones que cumplan todos los umbrales, ¿priorizamos minimizar el coste total o la latencia P95?",
+      "words": 143
+    }
+  ]
+}
