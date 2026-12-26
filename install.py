@@ -12,13 +12,33 @@ def source_dir() -> Path:
     return Path(__file__).resolve().parent / "skills" / "noether"
 
 
-def targets(home: Path) -> tuple[list[Path], Path]:
+def normalize_target(path: Path) -> Path:
+    return Path(os.path.abspath(os.path.expanduser(str(path))))
+
+
+def targets(
+    home: Path, extra_targets: list[Path] | None = None
+) -> tuple[list[Path], Path]:
+    raw = [
+        home / ".agents/skills/noether",
+        home / ".claude/skills/noether",
+        home / ".gemini/config/skills/noether",
+        *(normalize_target(p) for p in (extra_targets or [])),
+    ]
+    dirs: list[Path] = []
+    seen: set[Path] = set()
+    for p in raw:
+        if p == p.parent:
+            raise RuntimeError(f"Refusing root target path: {p}")
+        if p not in seen:
+            seen.add(p)
+            dirs.append(p)
+    for i, a in enumerate(dirs):
+        for b in dirs[i + 1 :]:
+            if a in b.parents or b in a.parents:
+                raise RuntimeError(f"Refusing overlapping target paths: {a} and {b}")
     return (
-        [
-            home / ".agents/skills/noether",
-            home / ".claude/skills/noether",
-            home / ".gemini/config/skills/noether",
-        ],
+        dirs,
         home / (".local/bin/noether.cmd" if os.name == "nt" else ".local/bin/noether"),
     )
 
@@ -74,8 +94,8 @@ def preflight(paths: list[Path], command: Path) -> None:
                 raise RuntimeError(f"Refusing linked parent path: {parent}")
 
 
-def install(home: Path) -> None:
-    dirs, command = targets(home)
+def install(home: Path, extra_targets: list[Path] | None = None) -> None:
+    dirs, command = targets(home, extra_targets)
     preflight(dirs, command)
     src = source_dir()
     if not src.is_dir():
@@ -127,8 +147,12 @@ def install(home: Path) -> None:
         backup_root = dirs[0].parent.parent / (".noether-backup-" + stamp)
         for dest in destinations:
             if dest.exists():
-                rel = dest.relative_to(home)
-                backup = backup_root / rel
+                try:
+                    rel = dest.relative_to(home)
+                except ValueError:
+                    backup = dest.parent / f".noether-backup-{stamp}-{dest.name}"
+                else:
+                    backup = backup_root / rel
                 ensure_parent(backup.parent)
                 dest.replace(backup)
                 backups[dest] = backup
@@ -169,8 +193,8 @@ def install(home: Path) -> None:
                 pass
 
 
-def uninstall(home: Path) -> None:
-    dirs, command = targets(home)
+def uninstall(home: Path, extra_targets: list[Path] | None = None) -> None:
+    dirs, command = targets(home, extra_targets)
     preflight(dirs, command)
     for p in dirs:
         if p.exists():
@@ -183,20 +207,35 @@ def uninstall(home: Path) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Install or remove the Noether skill and user CLI."
+    )
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--home", type=Path, default=Path.home())
+    ap.add_argument(
+        "--target",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="PATH",
+        help="Additional skill directory to install or remove (repeatable).",
+    )
     a = ap.parse_args()
+    home = a.home.expanduser().resolve()
     try:
-        (uninstall if a.uninstall else install)(a.home.expanduser().resolve())
+        (uninstall if a.uninstall else install)(home, a.target)
     except (OSError, RuntimeError) as e:
         print(e, file=sys.stderr)
         return 1
     if a.uninstall:
         print("Noether removed.")
     else:
+        dirs, command = targets(home, a.target)
         print("Noether installed. Open a new assistant session.")
-        print("CLI:", targets(a.home.expanduser().resolve())[1])
+        print("CLI:", command)
+        if a.target:
+            for extra in dirs[3:]:
+                print("Target:", extra)
     return 0
 
 
