@@ -2,47 +2,87 @@
 
 > Todo sistema riguroso se define por lo que conserva intacto bajo transformaciones.
 
-Noether ayuda a **acordar qué puede cambiar, proteger lo que debe conservarse y comprobar el resultado**. Funciona con Codex, Claude Code, Antigravity CLI (agy) y Pi. Cada tarea deja un contrato, las pruebas ejecutadas y un informe que otro asistente puede revisar en una sesión nueva.
+Noether sirve para acordar qué puede cambiar en un proyecto, proteger lo que debe quedarse igual y comprobar el resultado con evidencia registrada. Cada tarea genera un contrato, guarda las pruebas ejecutadas y produce un informe que otro asistente puede revisar en una sesión limpia. Funciona con Codex, Claude Code, Antigravity CLI (agy), Pi y cualquier otro agente que lea archivos `SKILL.md` o ejecute comandos en terminal.
 
-## Empieza aquí
+## Instalación
 
-Necesitas Git, Python 3.10 o posterior y un proyecto Git con al menos un commit. Basta con tener uno de los asistentes. Descarga el código, descomprime el ZIP y abre una terminal en la carpeta que contiene `install.py`.
+Necesitas Git, Python 3.10 o posterior y un repositorio Git con al menos un commit. Elige una sola vía de instalación para evitar copias duplicadas.
 
-| Sistema | Instalar la skill y el comando | Desinstalar |
+### Con gestor de skills (desde GitHub)
+
+Si tienes Node.js, puedes instalar la skill y su motor integrado directamente desde GitHub:
+
+```sh
+npx skills add fbientrigo/noether -g --skill noether --copy
+```
+
+Puedes restringir la instalación a los asistentes que usas con `-a` (por ejemplo `-a codex claude-code antigravity pi`). Esta vía no añade el comando `noether` al PATH. Para desinstalar, ejecuta `npx skills remove noether -g`.
+
+### Con el instalador del repositorio (skill y comando CLI)
+
+Clona el repositorio y ejecuta el instalador desde la raíz del proyecto:
+
+```sh
+git clone https://github.com/fbientrigo/noether.git
+cd noether
+```
+
+| Sistema | Instalar | Desinstalar |
 | --- | --- | --- |
 | Windows | `python install.py` | `python install.py --uninstall` |
+| Windows (PowerShell) | `.\install.ps1` | `.\install.ps1 -Uninstall` |
 | macOS y Linux | `sh install.sh` | `sh install.sh --uninstall` |
 
-También puedes usar `.\install.ps1` y `.\install.ps1 -Uninstall` en PowerShell. El instalador trabaja en tu perfil. No edita la configuración de los asistentes ni el PATH. Si `noether doctor` no se encuentra, usa `& "$HOME\.local\bin\noether.cmd" doctor` en PowerShell o `~/.local/bin/noether doctor` en macOS y Linux.
+Por defecto, el instalador copia la skill en tres carpetas personales (`~/.agents/skills/noether`, `~/.claude/skills/noether` y `~/.gemini/config/skills/noether`) y crea el comando `noether` en `~/.local/bin`.
 
-Abre una **sesión nueva** en tu proyecto y prueba con una tarea pequeña.
+Si usas otro agente (como Cursor, Windsurf, OpenCode o una carpeta propia), añade uno o más destinos con `--target`:
+
+```sh
+python install.py --target ~/.cursor/skills/noether
+sh install.sh --target ~/.config/opencode/skills/noether
+```
+
+En PowerShell:
+
+```powershell
+.\install.ps1 -Target "$HOME\.cursor\skills\noether"
+```
+
+Para quitar también esos destinos al desinstalar, pasa los mismos `--target` (o `-Target`) junto con `--uninstall` (o `-Uninstall`).
+
+El instalador trabaja dentro de tu perfil y no edita la configuración de los asistentes ni el PATH. Al actualizar guarda copias fechadas de la versión anterior, y si detecta una instalación ajena o modificada se detiene sin sobrescribir nada. Si `noether doctor` no aparece en tu terminal, ejecuta `& "$HOME\.local\bin\noether.cmd" doctor` en PowerShell o `~/.local/bin/noether doctor` en macOS y Linux.
+
+### Copia manual para cualquier agente
+
+Si prefieres no ejecutar scripts, copia la carpeta completa [skills/noether](skills/noether) (manteniendo juntos `SKILL.md` y `scripts/noether.py`) dentro del directorio de skills de tu agente, o apunta las instrucciones de tu agente al archivo `skills/noether/SKILL.md`.
+
+### Solo el comando con pip
+
+Si solo quieres la herramienta de terminal en un entorno virtual, instala el paquete directamente desde GitHub o desde tu copia local:
+
+```sh
+python -m pip install git+https://github.com/fbientrigo/noether.git
+```
+
+La distribución se llama `noether-skill`. El nombre `noether` en PyPI pertenece a otro proyecto.
+
+## Primer uso
+
+Abre una sesión nueva en tu proyecto y prueba con una tarea acotada:
 
 > Usa Noether para corregir el cálculo del IVA. Conserva las reglas de redondeo y los tests actuales. Antes de editar, muéstrame el plan y cómo vas a comprobar el resultado.
 
-| Asistente | Invocación explícita | Carpeta personal |
+| Asistente | Invocación explícita | Carpeta personal predeterminada |
 | --- | --- | --- |
 | Codex | `$noether` | `~/.agents/skills/noether` |
 | Claude Code | `/noether` | `~/.claude/skills/noether` |
 | Antigravity CLI | `/noether` | `~/.gemini/config/skills/noether` |
 | Pi | `/skill:noether` | `~/.agents/skills/noether` |
-
-La instalación completa copia la skill en las tres carpetas. Al actualizar, conserva copias fechadas de las versiones anteriores. Si encuentra una instalación ajena o modificada, se detiene. Para evitar duplicados, elige una sola vía de instalación.
-
-## Si ya usas un gestor de skills
-
-Con Node.js puedes instalar solo la skill y su motor integrado desde la carpeta descomprimida.
-
-```sh
-npx skills add . -g --skill noether -a codex claude-code antigravity pi --copy
-```
-
-Para instalarla desde GitHub sustituye el punto por `PROPIETARIO/noether` una vez publicado el repositorio. Puedes limitar la lista a los asistentes que utilizas. Esta vía no añade un comando al PATH. Para desinstalar usa el mismo gestor, con `npx skills remove noether -g`.
+| Otros agentes | Según la convención del agente o apuntando a `SKILL.md` | Ruta indicada con `--target` o copia manual |
 
 ## Control desde la terminal
 
-Si prefieres solo el comando, ejecuta `python -m pip install .` en un entorno virtual desde el código fuente. La distribución se llama `noether-skill`. El nombre `noether` en PyPI pertenece a otro proyecto.
-
-Ejecuta los pasos desde la raíz de tu proyecto. Ejemplo para un proyecto Python con tests en `tests/`.
+Ejecuta los pasos desde la raíz de tu proyecto. Ejemplo para un proyecto Python con tests en `tests/`:
 
 ```sh
 noether init --task iva
@@ -53,7 +93,7 @@ noether approve --task iva
 noether build --task iva
 ```
 
-El constructor recibe la tarea en `.noether/iva/worktree`, una copia de trabajo aislada en la rama `feat/iva`. Sin agente seleccionado se genera un archivo de instrucciones para continuar manualmente en esa carpeta. Cuando termine la implementación, vuelve a la raíz original.
+El constructor recibe la tarea en `.noether/iva/worktree`, una copia aislada en la rama `feat/iva`. Sin agente seleccionado se genera un archivo de instrucciones para continuar a mano en esa carpeta. Al terminar la implementación, vuelve a la raíz original:
 
 ```sh
 noether run --task iva -- python -m unittest discover -s tests
@@ -64,15 +104,15 @@ noether brief --task iva --style delta
 noether validate --task iva
 ```
 
-Con `--agent codex`, `claude`, `agy`, `pi` u `opencode` en `build`, `audit` o `brief` se solicita la ejecución del CLI elegido. Puede usar cuota y enviar contenido del proyecto al proveedor configurado. Revisa los archivos antes de compartirlos. Evita incluir secretos en argumentos y registros. Los permisos de cada CLI varían. El aislamiento de Git no impide que un proceso acceda al resto del equipo.
+Con `--agent codex`, `claude`, `agy`, `pi` u `opencode` en `build`, `audit` o `brief` se lanza el CLI elegido. Eso puede consumir cuota y enviar archivos del proyecto al proveedor configurado. Revisa qué archivos compartes y evita incluir secretos en argumentos o registros. Los permisos varían según cada CLI, y un worktree de Git no impide que un proceso acceda al resto del equipo.
 
-Consulta la [guía de trabajo](docs/workflow.md) para el modo científico y la revisión. El resultado requiere revisión humana. Noether no integra ramas ni publica cambios por su cuenta.
+Consulta la [guía de trabajo](docs/workflow.md) para el modo científico y la revisión. El resultado siempre requiere revisión humana: Noether no integra ramas ni publica cambios por su cuenta.
 
 ## Modos y ejecuciones nocturnas
 
-`$noether` (o `/noether` en Claude Code y agy) ofrece una entrada guiada. Los modos son `lite`, `standard` (predeterminado) y `full`. El alias `medium` equivale a `standard`. `local` solicita trabajo secuencial cuando el asistente lo permite.
+`$noether` (o `/noether` en Claude Code y agy) abre una entrada guiada. Los perfiles son `lite`, `standard` (predeterminado, con alias `medium`) y `full`. El modo `local` pide trabajo secuencial cuando el asistente lo soporta.
 
-Elige una intensidad y una forma de ejecución. El siguiente ejemplo activa el trabajo local. Para volver a permitir delegación, usa `noether config --scope project --execution parallel`.
+El siguiente ejemplo activa el trabajo local. Para volver a permitir delegación, ejecuta `noether config --scope project --execution parallel`.
 
 ```sh
 noether config --scope personal --profile standard
@@ -81,34 +121,48 @@ noether config --scope project --role builder --model gpt-6.3-astra --effort med
 noether config --show
 ```
 
-Una ejecución nocturna necesita autorización. Este ejemplo permite doce órdenes durante seis horas.
+Una ejecución nocturna requiere autorización previa. Este ejemplo permite doce comandos durante seis horas y reserva tres para el cierre con `--closing`:
 
 ```sh
 noether night --profile standard --timeout 21600 --max-calls 12 --reserve 3 --start
 noether night --timeout 3600 -- python -m unittest discover -s tests -q
 ```
 
-Usa `$noether night standard` en Codex o `/noether night standard` en Claude Code. El asistente coordina la sesión. El ejemplo reserva tres comandos para el cierre con `--closing`. El límite solo se aplica a las órdenes que pasan por `night`. No observa tokens del proveedor ni uso de GPU. Para esas cotas se necesitan controles del proveedor o de la máquina. Los perfiles no rebajan el estándar de evidencia.
+Usa `$noether night standard` en Codex o `/noether night standard` en Claude Code para que el asistente coordine la sesión. El límite aplica solo a las órdenes directas que pasan por `night`. No mide tokens del proveedor ni uso de GPU; para esas cotas necesitas controles del proveedor o de la máquina. Ningún perfil rebaja el estándar de evidencia.
 
-Los límites se guardan por proyecto y cubren solo procesos directos. El chat y los procesos descendientes requieren controles externos. Usa `NOETHER_PROFILE` y `NOETHER_EXECUTION` para la sesión. El modelo del orquestador se elige en el asistente. Los roles builder, reviewer y brief se aplican al usar `--agent codex`. Consulta `noether status --task iva` y registra alternativas sin abrir ramas con `noether challenge --task iva --idea "Redondear al final" --cost "2 pruebas" --falsify "El error aumenta"`.
+Los límites se guardan por proyecto. El chat y los procesos descendientes requieren controles externos. Usa `NOETHER_PROFILE` y `NOETHER_EXECUTION` para sobrescribir la sesión actual. El modelo del orquestador se elige en el asistente, y los roles `builder`, `reviewer` y `brief` se aplican al usar `--agent codex`. Consulta el estado con `noether status --task iva` y registra alternativas sin abrir ramas con `noether challenge --task iva --idea "Redondear al final" --cost "2 pruebas" --falsify "El error aumenta"`.
+
+## Benchmarks y límites
+
+Las evaluaciones incluidas en este repositorio son acotadas. Sirven para mostrar qué se midió hasta ahora y dónde están los huecos, sin pretender validez general ni equivalencia con un leaderboard oficial.
+
+En [docs/benchmark.md](docs/benchmark.md) se documentan siete entrevistas de ingeniería bajo presupuesto nocturno en Codex CLI (`gpt-6.3-astra medium`), tomadas de SWE-bench Verified y Terminal-Bench 2 junto con dos casos del piloto. En los cinco casos nuevos, Noether ganó cuatro comparaciones y empató una (23 de 25 puntos frente a 11 de 25 sin skill), con un aumento de consumo de 91.430 a 99.611 tokens (+8,9 %). Esta prueba mide únicamente la primera respuesta de entrevista y no evalúa repositorios reales ni tareas resueltas.
+
+En [benchmarks/README.md](benchmarks/README.md) está el protocolo reproducible para Terminal-Bench 2 (revisión `2fd12b88aafdd04a52c298e3940bcb189f9766d6`) con [benchmarks/generate.py](benchmarks/generate.py) y [benchmarks/verify.sh](benchmarks/verify.sh) sobre cuatro tareas pareadas (`cancel-async-tasks`, `regex-log`, `distribution-search` y `constraints-scheduling`). La corrida registrada generó 8 candidatos (74.453 tokens en control y 79.501 con Noether) y se interrumpió al alcanzar el límite de 5 horas. Solo `cancel-async-tasks` (control) quedó verificado en Docker con `reward=1`; los otros 7 candidatos siguen sin calificar, por lo que no se publica ningún porcentaje agregado.
+
+También puedes revisar los [resultados del piloto y sus límites](docs/alineamiento.md) y la [rúbrica de evaluación](docs/evaluacion.md) para pruebas a ciegas con tareas nuevas.
+
+Si usas Noether en tu día a día, te invito a correr benchmarks más rigurosos (con otros modelos, más tareas o verificaciones de extremo a extremo) y compartir resultados, contraejemplos o bugs en un issue o pull request para detectar fallos y mejorarlo.
 
 ## Medir tokens en Codex
 
-Desde la raíz de este repositorio, guarda solo la salida estándar de cada sesión. En PowerShell 7 puedes usar estas órdenes con un presupuesto nocturno ya iniciado.
+Desde la raíz de este repositorio, guarda la salida estándar de cada sesión. En PowerShell 7 puedes ejecutar esto con un presupuesto nocturno activo:
 
 ```powershell
 noether night --timeout 180 -- codex.cmd exec --ephemeral --sandbox read-only --json "Solo entrevista. ¿Qué comprobarías antes de cambiar el redondeo?" > sesion.jsonl
 python scripts/measure_codex.py sesion.jsonl
 ```
 
-El lector acepta varios archivos JSONL UTF-8 separados por espacios. Suma la entrada y la salida de cada turno completado. La caché ya está incluida en la entrada. La medida es posterior a la ejecución y cubre solo las sesiones registradas. Protege los registros porque pueden contener datos del proyecto. Consulta la [comparación de siete entrevistas](docs/benchmark.md).
+El lector acepta varios archivos JSONL UTF-8 separados por espacios y suma la entrada y la salida de cada turno completado (la caché ya viene incluida en la entrada). La medida es posterior a la ejecución y cubre solo las sesiones registradas. Cuida los archivos generados porque pueden contener código o datos del proyecto.
 
-## Desarrollo y publicación
+## Desarrollo
 
-Ejecuta `python -m unittest discover -s tests -v` desde este directorio. GitHub Actions tiene configurada una matriz para Windows, macOS y Linux. Para distribuir la skill, conserva la carpeta completa [skills/noether](skills/noether), incluido el motor. Para distribuir los instaladores, publica el repositorio completo. La cola distribuida, los experimentos automáticos al agotar el tiempo y la comparación ciega A/B quedan fuera de esta primera entrega.
+Ejecuta las pruebas unitarias desde la raíz:
 
-Para probar cómo cambia la conversación, sigue la [guía de evaluación de la skill](docs/evaluacion.md). Incluye una comparación a ciegas con una tarea nueva.
+```sh
+python -m unittest discover -s tests -v
+```
 
-Consulta los [resultados del piloto y sus límites](docs/alineamiento.md) y la [presentación editable](Noether.pptx).
+GitHub Actions ejecuta esta suite en Windows, macOS y Linux con Python 3.10 y 3.12. Para distribuir solo la skill, conserva la carpeta completa [skills/noether](skills/noether) incluido su motor. La cola distribuida, los experimentos automáticos al agotar el tiempo y la comparación ciega A/B automatizada quedan fuera de esta versión.
 
 [Licencia MIT](LICENSE)

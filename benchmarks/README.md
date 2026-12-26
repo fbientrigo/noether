@@ -32,3 +32,7 @@
 - **Interrupción:** prueba detenida por el usuario por consumo del límite de 5 horas.
 - **Calificación:** solo `cancel-async-tasks` (control) confirmado con `reward=1`; los otros 7 candidatos quedaron sin calificar.
 - **Sin porcentaje agregado:** no se calcula tasa de éxito global al faltar 7 verificaciones.
+
+## Contribuir con corridas completas
+
+Esta evaluación quedó acotada y sin completar. Si corres la verificación completa o pruebas Noether en benchmarks más exigentes (otros modelos, más tareas o flujos de extremo a extremo), abre un issue o pull request con el protocolo, los registros relevantes y los fallos que encuentres.
