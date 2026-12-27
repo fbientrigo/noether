@@ -10,13 +10,13 @@ Necesitas Git, Python 3.10 o posterior y un repositorio Git con al menos un comm
 
 ### Con gestor de skills (desde GitHub)
 
-Si tienes Node.js, puedes instalar la skill y su motor integrado directamente desde GitHub:
+Si tienes Node.js, puedes instalar todas las skills de Noether y su motor integrado directamente desde GitHub:
 
 ```sh
-npx skills add fbientrigo/noether -g --skill noether --copy
+npx skills add fbientrigo/noether -g --copy
 ```
 
-Puedes restringir la instalación a los asistentes que usas con `-a` (por ejemplo `-a codex claude-code antigravity pi`). Esta vía no añade el comando `noether` al PATH. Para desinstalar, ejecuta `npx skills remove noether -g`.
+Si prefieres instalar solo la skill principal sin los atajos adicionales, añade `--skill noether`. Puedes restringir la instalación a los asistentes que usas con `-a` (por ejemplo `-a codex claude-code antigravity pi`). Esta vía no añade el comando `noether` al PATH. Para desinstalar, ejecuta `npx skills remove noether -g` (y los atajos que hayas instalado).
 
 ### Con el instalador del repositorio (skill y comando CLI)
 
@@ -33,9 +33,9 @@ cd noether
 | Windows (PowerShell) | `.\install.ps1` | `.\install.ps1 -Uninstall` |
 | macOS y Linux | `sh install.sh` | `sh install.sh --uninstall` |
 
-Por defecto, el instalador copia la skill en tres carpetas personales (`~/.agents/skills/noether`, `~/.claude/skills/noether` y `~/.gemini/config/skills/noether`) y crea el comando `noether` en `~/.local/bin`.
+Por defecto, el instalador copia `noether` y sus cinco atajos (`noether-interview`, `noether-audit`, `noether-brief`, `noether-night` y `noether-help`) en tres carpetas personales (`~/.agents/skills`, `~/.claude/skills` y `~/.gemini/config/skills`) y crea el comando `noether` en `~/.local/bin`.
 
-Si usas otro agente (como Cursor, Windsurf, OpenCode o una carpeta propia), añade uno o más destinos con `--target`:
+Si usas otro agente (como Cursor, Windsurf, OpenCode o una carpeta propia), añade uno o más destinos con `--target` (si la ruta termina en `noether`, también instala los cinco atajos en la misma carpeta padre):
 
 ```sh
 python install.py --target ~/.cursor/skills/noether
@@ -79,6 +79,19 @@ Abre una sesión nueva en tu proyecto y prueba con una tarea acotada:
 | Antigravity CLI | `/noether` | `~/.gemini/config/skills/noether` |
 | Pi | `/skill:noether` | `~/.agents/skills/noether` |
 | Otros agentes | Según la convención del agente o apuntando a `SKILL.md` | Ruta indicada con `--target` o copia manual |
+
+## Slash commands disponibles
+
+En Claude Code y Antigravity CLI se invocan con `/`, en Codex con `$` (por ejemplo `$noether-audit`) y en Pi con `/skill:` (por ejemplo `/skill:noether-audit`).
+
+| Comando | Qué hace |
+| --- | --- |
+| `/noether` | Flujo completo guiado. También acepta subcomandos como argumento: `init`, `align`, `build`, `audit`, `brief`, `challenge`, `status`, `night`, `help` y `off`. |
+| `/noether-interview` | Entrevista de solo lectura (resultado, evidencia, límites, comprobación y decisión) sin crear tarea ni tocar archivos. |
+| `/noether-audit` | Prepara o ejecuta una auditoría independiente en sesión limpia y guarda `04_AUDIT_REPORT.md` (compacta en modo `local`). |
+| `/noether-brief` | Genera el resumen independiente `delta` o `system` en `05_BRIEF.md` y ejecuta `noether validate`. |
+| `/noether-night` | Configura y coordina una sesión nocturna con presupuesto explícito (`--timeout`, `--max-calls` y `--reserve`). |
+| `/noether-help` | Muestra una tarjeta rápida de solo lectura con los comandos, perfiles y pasos del flujo. |
 
 ## Control desde la terminal
 
