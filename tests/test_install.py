@@ -194,6 +194,35 @@ class InstallTests(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertFalse((home / ".agents/skills/noether").exists())
 
+    def test_companion_slash_command_skills_install_and_uninstall(self):
+        expected = [
+            "noether",
+            "noether-audit",
+            "noether-brief",
+            "noether-help",
+            "noether-interview",
+            "noether-night",
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            home = base / "home"
+            custom = base / "cursor" / "skills" / "noether"
+            p = self.run_installer(home, "--target", str(custom))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            for name in expected:
+                for root in (
+                    home / ".agents/skills",
+                    home / ".claude/skills",
+                    home / ".gemini/config/skills",
+                    custom.parent,
+                ):
+                    self.assertTrue((root / name / "SKILL.md").is_file(), f"missing {root / name}")
+            p2 = self.run_installer(home, "--uninstall", "--target", str(custom))
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            for name in expected:
+                self.assertFalse((home / ".agents/skills" / name).exists())
+                self.assertFalse((custom.parent / name).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

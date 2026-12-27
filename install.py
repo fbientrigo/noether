@@ -12,35 +12,65 @@ def source_dir() -> Path:
     return Path(__file__).resolve().parent / "skills" / "noether"
 
 
+def skill_sources() -> list[Path]:
+    primary = source_dir()
+    companions = sorted(
+        p
+        for p in primary.parent.glob("noether-*")
+        if p.is_dir() and (p / "SKILL.md").is_file()
+    )
+    return [primary, *companions]
+
+
 def normalize_target(path: Path) -> Path:
     return Path(os.path.abspath(os.path.expanduser(str(path))))
 
 
-def targets(
+def target_pairs(
     home: Path, extra_targets: list[Path] | None = None
-) -> tuple[list[Path], Path]:
-    raw = [
-        home / ".agents/skills/noether",
-        home / ".claude/skills/noether",
-        home / ".gemini/config/skills/noether",
-        *(normalize_target(p) for p in (extra_targets or [])),
-    ]
-    dirs: list[Path] = []
+) -> tuple[list[tuple[Path, Path]], Path]:
+    sources = skill_sources()
+    primary = sources[0]
+    companions = sources[1:]
+    raw: list[tuple[Path, Path]] = []
+    for src in sources:
+        raw.extend(
+            [
+                (home / ".agents/skills" / src.name, src),
+                (home / ".claude/skills" / src.name, src),
+                (home / ".gemini/config/skills" / src.name, src),
+            ]
+        )
+    for extra in extra_targets or []:
+        norm = normalize_target(extra)
+        raw.append((norm, primary))
+        if norm.name == primary.name:
+            for comp in companions:
+                raw.append((norm.parent / comp.name, comp))
+    pairs: list[tuple[Path, Path]] = []
     seen: set[Path] = set()
-    for p in raw:
-        if p == p.parent:
-            raise RuntimeError(f"Refusing root target path: {p}")
-        if p not in seen:
-            seen.add(p)
-            dirs.append(p)
+    for dest, src in raw:
+        if dest == dest.parent:
+            raise RuntimeError(f"Refusing root target path: {dest}")
+        if dest not in seen:
+            seen.add(dest)
+            pairs.append((dest, src))
+    dirs = [dest for dest, _ in pairs]
     for i, a in enumerate(dirs):
         for b in dirs[i + 1 :]:
             if a in b.parents or b in a.parents:
                 raise RuntimeError(f"Refusing overlapping target paths: {a} and {b}")
     return (
-        dirs,
+        pairs,
         home / (".local/bin/noether.cmd" if os.name == "nt" else ".local/bin/noether"),
     )
+
+
+def targets(
+    home: Path, extra_targets: list[Path] | None = None
+) -> tuple[list[Path], Path]:
+    pairs, command = target_pairs(home, extra_targets)
+    return ([dest for dest, _ in pairs], command)
 
 
 def tree_hash(path: Path) -> str:
@@ -95,11 +125,13 @@ def preflight(paths: list[Path], command: Path) -> None:
 
 
 def install(home: Path, extra_targets: list[Path] | None = None) -> None:
-    dirs, command = targets(home, extra_targets)
+    pairs, command = target_pairs(home, extra_targets)
+    dirs = [dest for dest, _ in pairs]
+    src_by_dest = dict(pairs)
     preflight(dirs, command)
-    src = source_dir()
-    if not src.is_dir():
-        raise RuntimeError(f"Skill source missing: {src}")
+    for src in {s for _, s in pairs}:
+        if not src.is_dir():
+            raise RuntimeError(f"Skill source missing: {src}")
     marker = command.with_name(command.name + ".noether-owned")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
     destinations = [*dirs, command, marker]
@@ -123,8 +155,10 @@ def install(home: Path, extra_targets: list[Path] | None = None) -> None:
             temp_dir = Path(tempfile.mkdtemp(prefix=".noether-stage-", dir=dest.parent))
             tmp = temp_dir / dest.name
             staged[dest] = tmp
-            if dest in dirs:
-                shutil.copytree(src, tmp, ignore=shutil.ignore_patterns("__pycache__"))
+            if dest in src_by_dest:
+                shutil.copytree(
+                    src_by_dest[dest], tmp, ignore=shutil.ignore_patterns("__pycache__")
+                )
                 (tmp / MARKER).write_text(
                     json.dumps({"hash": tree_hash(tmp)}) + "\n", encoding="utf8"
                 )
@@ -234,7 +268,8 @@ def main() -> int:
         print("Noether installed. Open a new assistant session.")
         print("CLI:", command)
         if a.target:
-            for extra in dirs[3:]:
+            default_count = len(skill_sources()) * 3
+            for extra in dirs[default_count:]:
                 print("Target:", extra)
     return 0
 
