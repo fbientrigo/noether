@@ -106,6 +106,8 @@ noether validate --task iva
 
 Con `--agent codex`, `claude`, `agy`, `pi` u `opencode` en `build`, `audit` o `brief` se lanza el CLI elegido. Eso puede consumir cuota y enviar archivos del proyecto al proveedor configurado. Revisa qué archivos compartes y evita incluir secretos en argumentos o registros. Los permisos varían según cada CLI, y un worktree de Git no impide que un proceso acceda al resto del equipo.
 
+Si trabajas con un modelo local de ventana corta (8k o 16k), pasa `--compact` a `audit` o `brief` para generar paquetes reducidos con `git diff --stat`, resumen del manifiesto y rutas a los archivos en vez de volcar el diff completo. Con `execution=local` este formato compacto se activa solo.
+
 Consulta la [guía de trabajo](docs/workflow.md) para el modo científico y la revisión. El resultado siempre requiere revisión humana: Noether no integra ramas ni publica cambios por su cuenta.
 
 ## Modos y ejecuciones nocturnas
@@ -141,6 +143,10 @@ En [docs/benchmark.md](docs/benchmark.md) se documentan siete entrevistas de ing
 En [benchmarks/README.md](benchmarks/README.md) está el protocolo reproducible para Terminal-Bench 2 (revisión `2fd12b88aafdd04a52c298e3940bcb189f9766d6`) con [benchmarks/generate.py](benchmarks/generate.py) y [benchmarks/verify.sh](benchmarks/verify.sh) sobre cuatro tareas pareadas (`cancel-async-tasks`, `regex-log`, `distribution-search` y `constraints-scheduling`). La corrida registrada generó 8 candidatos (74.453 tokens en control y 79.501 con Noether) y se interrumpió al alcanzar el límite de 5 horas. Solo `cancel-async-tasks` (control) quedó verificado en Docker con `reward=1`; los otros 7 candidatos siguen sin calificar, por lo que no se publica ningún porcentaje agregado.
 
 También puedes revisar los [resultados del piloto y sus límites](docs/alineamiento.md) y la [rúbrica de evaluación](docs/evaluacion.md) para pruebas a ciegas con tareas nuevas.
+
+### Consumo de contexto en modelos locales
+
+Medido con los tokenizers de Hugging Face (`Qwen2.5-Coder-7B`, `Llama-3.1-8B`, `Mistral-7B-v0.3` y `Gemma-3-4B`), `skills/noether/SKILL.md` ocupa entre 851 y 999 tokens (45,3 % a 47,3 % menos que la versión monolítica de 1.611 a 1.825 tokens) al cargar los detalles de modo científico, `night` y flags avanzados bajo demanda desde `skills/noether/references/`. Los paquetes compactos (`--compact` o modo `local`) reducen un handoff real de `audit` de entre 8.284 y 10.526 tokens a entre 1.161 y 1.496 tokens, y uno de `brief` de entre 9.942 y 12.702 tokens a entre 1.201 y 1.552 tokens. En una prueba A/B a ciegas con `Gemini Neon (Medium)` sobre tres entrevistas (`alarm`, `growth` y reservas duplicadas), la versión compacta obtuvo 14/15 puntos frente a 15/15 de la original.
 
 Si usas Noether en tu día a día, te invito a correr benchmarks más rigurosos (con otros modelos, más tareas o verificaciones de extremo a extremo) y compartir resultados, contraejemplos o bugs en un issue o pull request para detectar fallos y mejorarlo.
 
