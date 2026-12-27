@@ -318,6 +318,8 @@ def parser() -> argparse.ArgumentParser:
             q.add_argument("--command-template")
             q.add_argument("--effort", choices=EFFORTS)
             q.add_argument("--timeout", type=float, default=300.0)
+        if name in ("audit", "brief"):
+            q.add_argument("--compact", action="store_true")
         if name == "brief":
             q.add_argument("--style", choices=("delta", "system"), default="delta")
     q = s.add_parser("run")
@@ -650,44 +652,54 @@ def review_task(a, d, contract):
         d,
         ("04_AUDIT_REPORT.md", "05_BRIEF.md") if a.cmd == "audit" else ("05_BRIEF.md",),
     )
-    m = mp.read_text(encoding="utf-8")
     wt = d / "worktree"
     cwd = wt if wt.exists() else repo_root()
     base = json.loads((d / "approval.json").read_text())["base_sha"]
-    diff = git("diff", base, "--", cwd=cwd)
-    additions = subprocess.run(
-        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
-        cwd=cwd,
-        capture_output=True,
-        check=True,
-    ).stdout
-    new_files = []
-    budget = 262144
-    for raw_name in additions.split(b"\0"):
-        if not raw_name:
-            continue
-        name = raw_name.decode("utf-8", "surrogateescape")
-        path = cwd / name
-        if not path.is_file():
-            continue
-        if path.is_symlink() or not path.resolve().is_relative_to(cwd.resolve()):
-            new_files.append(f"{name} [link omitted]")
-            continue
-        size = path.stat().st_size
-        if size > min(32768, budget):
-            new_files.append(
-                f"{name} [large file or review limit, {size} bytes; content omitted]"
-            )
-            continue
-        with path.open("rb") as source:
-            data = source.read(32769)
-        budget -= len(data)
-        if len(data) > 32768 or b"\0" in data:
-            new_files.append(
-                f"{name} [binary or large file, {len(data)} bytes; content omitted]"
-            )
-        else:
-            new_files.append(f"--- {name} ---\n" + data.decode("utf-8", "replace"))
+    compact = bool(getattr(a, "compact", False)) or preferences()["execution"] == "local"
+    if compact:
+        m, diff, additions_text, prior = review_stage_compact(d, mp, cwd, base, a.cmd)
+    else:
+        m = mp.read_text(encoding="utf-8")
+        diff = git("diff", base, "--", cwd=cwd)
+        additions = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+            cwd=cwd,
+            capture_output=True,
+            check=True,
+        ).stdout
+        new_files = []
+        budget = 262144
+        for raw_name in additions.split(b"\0"):
+            if not raw_name:
+                continue
+            name = raw_name.decode("utf-8", "surrogateescape")
+            path = cwd / name
+            if not path.is_file():
+                continue
+            if path.is_symlink() or not path.resolve().is_relative_to(cwd.resolve()):
+                new_files.append(f"{name} [link omitted]")
+                continue
+            size = path.stat().st_size
+            if size > min(32768, budget):
+                new_files.append(
+                    f"{name} [large file or review limit, {size} bytes; content omitted]"
+                )
+                continue
+            with path.open("rb") as source:
+                data = source.read(32769)
+            budget -= len(data)
+            if len(data) > 32768 or b"\0" in data:
+                new_files.append(
+                    f"{name} [binary or large file, {len(data)} bytes; content omitted]"
+                )
+            else:
+                new_files.append(f"--- {name} ---\n" + data.decode("utf-8", "replace"))
+        additions_text = "\n".join(new_files) if new_files else "None"
+        prior = (
+            (d / "04_AUDIT_REPORT.md").read_text(encoding="utf-8")
+            if a.cmd == "brief" and (d / "04_AUDIT_REPORT.md").exists()
+            else "No audit report yet."
+        )
     kind = (
         "audit. Report hidden assumptions, protected tests, complexity and evidence per invariant. "
         "End with a standalone PASS only if every check is supported, otherwise FAIL_CLOSED"
@@ -695,15 +707,14 @@ def review_task(a, d, contract):
         else f"brief ({a.style}). Explain {'the complete system' if a.style == 'system' else 'before and after'}. "
         "Include flow, complexity, risks and a table of every STEP ID, command, inputs, outputs and exit code"
     )
-    additions_text = "\n".join(new_files) if new_files else "None"
-    prior = (
-        (d / "04_AUDIT_REPORT.md").read_text(encoding="utf-8")
-        if a.cmd == "brief" and (d / "04_AUDIT_REPORT.md").exists()
-        else "No audit report yet."
+    compact_note = (
+        "Compact mode: inspect referenced files on demand before issuing verdicts.\n"
+        if compact
+        else ""
     )
     prompt = d / f"{a.cmd}.request.md"
     prompt.write_text(
-        f"Independent {kind}. Ground every claim in evidence; do not edit files.\nFor each contract INV-xx, report exactly one verdict line: INV-xx: PASS, INV-xx: VERIFIED, INV-xx: FAIL, or INV-xx: UNTESTABLE. Cite real STEP-xx IDs. Never claim unsupported success.\nCONTRACT\n{contract.read_text(encoding='utf-8')}\nMANIFEST\n{m}\nAUDIT REPORT\n{prior}\nTASK DIFF FROM APPROVED BASE (includes staged and committed changes)\n{diff}\nNEW UNTRACKED NONIGNORED FILES\n{additions_text}\n",
+        f"Independent {kind}. Ground every claim in evidence; do not edit files.\n{compact_note}For each contract INV-xx, report exactly one verdict line: INV-xx: PASS, INV-xx: VERIFIED, INV-xx: FAIL, or INV-xx: UNTESTABLE. Cite real STEP-xx IDs. Never claim unsupported success.\nCONTRACT\n{contract.read_text(encoding='utf-8')}\nMANIFEST\n{m}\nAUDIT REPORT\n{prior}\nTASK DIFF FROM APPROVED BASE (includes staged and committed changes)\n{diff}\nNEW UNTRACKED NONIGNORED FILES\n{additions_text}\n",
         encoding="utf-8",
     )
     out = d / ("04_AUDIT_REPORT.md" if a.cmd == "audit" else "05_BRIEF.md")
@@ -720,6 +731,83 @@ def review_task(a, d, contract):
         a.timeout,
         a.effort,
     )
+
+
+def compact_manifest(mp: Path) -> str:
+    data = json.loads(mp.read_text(encoding="utf-8"))
+    steps = data.get("steps", []) if isinstance(data, dict) else data
+    lines = [f"Full manifest: {mp}"]
+    for s in steps:
+        if not isinstance(s, dict):
+            continue
+        sid = s.get("step_id") or s.get("id") or "STEP"
+        rc = s.get("exit_code", "?")
+        cmd = (
+            " ".join(s.get("command", []))
+            if isinstance(s.get("command"), list)
+            else str(s.get("command", ""))
+        )
+        params = s.get("parameters") or {}
+        raw_ins = params.get("explicit_inputs", s.get("inputs", []))
+        raw_outs = params.get("explicit_outputs", s.get("outputs", []))
+        ins = list(raw_ins.keys()) if isinstance(raw_ins, dict) else raw_ins
+        outs = list(raw_outs.keys()) if isinstance(raw_outs, dict) else raw_outs
+        pre = str(s.get("pre_digest", ""))[:12]
+        post = str(s.get("post_digest", ""))[:12]
+        lines.append(
+            f"- {sid} | exit={rc} | cmd={cmd} | inputs={ins} | outputs={outs} | pre={pre} post={post}"
+        )
+    return "\n".join(lines)
+
+
+def compact_audit_summary(audit_path: Path) -> str:
+    if not audit_path.exists():
+        return "No audit report yet."
+    kept = []
+    for raw in audit_path.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
+        if re.match(r"^[-*]?\s*INV-\d+:", s, re.IGNORECASE) or s in ("PASS", "FAIL_CLOSED"):
+            kept.append(s)
+    header = f"Full audit report: {audit_path}"
+    return header + (
+        "\n" + "\n".join(kept) if kept else "\n(Read full audit report at path above.)"
+    )
+
+
+def review_stage_compact(
+    d: Path, mp: Path, cwd: Path, base: str, cmd: str
+) -> tuple[str, str, str, str]:
+    m_text = compact_manifest(mp)
+    stat = git("diff", "--stat", base, "--", cwd=cwd) or "No diff."
+    diff_text = (
+        f"Worktree: {cwd}\nBase SHA: {base}\n"
+        f'Inspect file diff on demand: git -C "{cwd}" diff {base} -- <path>\n{stat}'
+    )
+    additions = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        cwd=cwd,
+        capture_output=True,
+        check=True,
+    ).stdout
+    listed = []
+    for raw_name in additions.split(b"\0"):
+        if not raw_name:
+            continue
+        name = raw_name.decode("utf-8", "surrogateescape")
+        path = cwd / name
+        if not path.is_file():
+            continue
+        if path.is_symlink() or not path.resolve().is_relative_to(cwd.resolve()):
+            listed.append(f"{name} [link omitted]")
+        else:
+            listed.append(f"{name} ({path.stat().st_size} bytes)")
+    additions_text = "\n".join(listed) if listed else "None"
+    prior = (
+        compact_audit_summary(d / "04_AUDIT_REPORT.md")
+        if cmd == "brief"
+        else "No audit report yet."
+    )
+    return m_text, diff_text, additions_text, prior
 
 
 def main() -> int:
