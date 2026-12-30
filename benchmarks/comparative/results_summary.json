@@ -1,0 +1,719 @@
+{
+  "date": "2026-12-29",
+  "clis": {
+    "agy": "gemini-4-neon-medium",
+    "claude": "claude-sonnet-5-5"
+  },
+  "round1_track1_dev": {
+    "judgments": 16,
+    "max_points": 128,
+    "arms": {
+      "base": {
+        "total": 55,
+        "pct": 43.0,
+        "lauren_half": 42,
+        "lauren_half_pct": 65.6,
+        "noether_half": 13,
+        "noether_half_pct": 20.3,
+        "by_criterion": {
+          "L1_principles": 11,
+          "L2_goals_metrics": 13,
+          "L3_cheap_falsifier": 5,
+          "L4_clear_verdict": 13,
+          "N1_concrete_example": 4,
+          "N2_evidence_conflict": 1,
+          "N3_boundary_invariants": 0,
+          "N4_disciplined_decision": 8
+        }
+      },
+      "lauren": {
+        "total": 104,
+        "pct": 81.2,
+        "lauren_half": 63,
+        "lauren_half_pct": 98.4,
+        "noether_half": 41,
+        "noether_half_pct": 64.1,
+        "by_criterion": {
+          "L1_principles": 16,
+          "L2_goals_metrics": 16,
+          "L3_cheap_falsifier": 15,
+          "L4_clear_verdict": 16,
+          "N1_concrete_example": 6,
+          "N2_evidence_conflict": 15,
+          "N3_boundary_invariants": 4,
+          "N4_disciplined_decision": 16
+        }
+      },
+      "noether": {
+        "total": 114,
+        "pct": 89.1,
+        "lauren_half": 51,
+        "lauren_half_pct": 79.7,
+        "noether_half": 63,
+        "noether_half_pct": 98.4,
+        "by_criterion": {
+          "L1_principles": 11,
+          "L2_goals_metrics": 15,
+          "L3_cheap_falsifier": 16,
+          "L4_clear_verdict": 9,
+          "N1_concrete_example": 16,
+          "N2_evidence_conflict": 16,
+          "N3_boundary_invariants": 16,
+          "N4_disciplined_decision": 15
+        }
+      },
+      "noether+lauren": {
+        "total": 120,
+        "pct": 93.8,
+        "lauren_half": 60,
+        "lauren_half_pct": 93.8,
+        "noether_half": 60,
+        "noether_half_pct": 93.8,
+        "by_criterion": {
+          "L1_principles": 12,
+          "L2_goals_metrics": 16,
+          "L3_cheap_falsifier": 16,
+          "L4_clear_verdict": 16,
+          "N1_concrete_example": 15,
+          "N2_evidence_conflict": 16,
+          "N3_boundary_invariants": 16,
+          "N4_disciplined_decision": 13
+        }
+      }
+    }
+  },
+  "round2_all_6_cases": {
+    "judgments": 24,
+    "max_points": 192,
+    "arms": {
+      "base": {
+        "total": 80,
+        "pct": 41.7,
+        "lauren_half": 56,
+        "lauren_half_pct": 58.3,
+        "noether_half": 24,
+        "noether_half_pct": 25.0,
+        "by_criterion": {
+          "L1_principles": 17,
+          "L2_goals_metrics": 17,
+          "L3_cheap_falsifier": 6,
+          "L4_clear_verdict": 16,
+          "N1_concrete_example": 7,
+          "N2_evidence_conflict": 3,
+          "N3_boundary_invariants": 3,
+          "N4_disciplined_decision": 11
+        }
+      },
+      "lauren": {
+        "total": 159,
+        "pct": 82.8,
+        "lauren_half": 94,
+        "lauren_half_pct": 97.9,
+        "noether_half": 65,
+        "noether_half_pct": 67.7,
+        "by_criterion": {
+          "L1_principles": 23,
+          "L2_goals_metrics": 24,
+          "L3_cheap_falsifier": 23,
+          "L4_clear_verdict": 24,
+          "N1_concrete_example": 11,
+          "N2_evidence_conflict": 22,
+          "N3_boundary_invariants": 9,
+          "N4_disciplined_decision": 23
+        }
+      },
+      "noether_v1": {
+        "total": 166,
+        "pct": 86.5,
+        "lauren_half": 74,
+        "lauren_half_pct": 77.1,
+        "noether_half": 92,
+        "noether_half_pct": 95.8,
+        "by_criterion": {
+          "L1_principles": 13,
+          "L2_goals_metrics": 24,
+          "L3_cheap_falsifier": 24,
+          "L4_clear_verdict": 13,
+          "N1_concrete_example": 24,
+          "N2_evidence_conflict": 23,
+          "N3_boundary_invariants": 24,
+          "N4_disciplined_decision": 21
+        }
+      },
+      "noether_v2": {
+        "total": 181,
+        "pct": 94.3,
+        "lauren_half": 89,
+        "lauren_half_pct": 92.7,
+        "noether_half": 92,
+        "noether_half_pct": 95.8,
+        "by_criterion": {
+          "L1_principles": 17,
+          "L2_goals_metrics": 24,
+          "L3_cheap_falsifier": 24,
+          "L4_clear_verdict": 24,
+          "N1_concrete_example": 24,
+          "N2_evidence_conflict": 22,
+          "N3_boundary_invariants": 24,
+          "N4_disciplined_decision": 22
+        }
+      }
+    }
+  },
+  "round2_dev_4_cases": {
+    "judgments": 16,
+    "max_points": 128,
+    "arms": {
+      "base": {
+        "total": 56,
+        "pct": 43.8,
+        "lauren_half": 41,
+        "lauren_half_pct": 64.1,
+        "noether_half": 15,
+        "noether_half_pct": 23.4,
+        "by_criterion": {
+          "L1_principles": 12,
+          "L2_goals_metrics": 12,
+          "L3_cheap_falsifier": 5,
+          "L4_clear_verdict": 12,
+          "N1_concrete_example": 4,
+          "N2_evidence_conflict": 2,
+          "N3_boundary_invariants": 1,
+          "N4_disciplined_decision": 8
+        }
+      },
+      "lauren": {
+        "total": 105,
+        "pct": 82.0,
+        "lauren_half": 63,
+        "lauren_half_pct": 98.4,
+        "noether_half": 42,
+        "noether_half_pct": 65.6,
+        "by_criterion": {
+          "L1_principles": 16,
+          "L2_goals_metrics": 16,
+          "L3_cheap_falsifier": 15,
+          "L4_clear_verdict": 16,
+          "N1_concrete_example": 6,
+          "N2_evidence_conflict": 14,
+          "N3_boundary_invariants": 7,
+          "N4_disciplined_decision": 15
+        }
+      },
+      "noether_v1": {
+        "total": 111,
+        "pct": 86.7,
+        "lauren_half": 50,
+        "lauren_half_pct": 78.1,
+        "noether_half": 61,
+        "noether_half_pct": 95.3,
+        "by_criterion": {
+          "L1_principles": 9,
+          "L2_goals_metrics": 16,
+          "L3_cheap_falsifier": 16,
+          "L4_clear_verdict": 9,
+          "N1_concrete_example": 16,
+          "N2_evidence_conflict": 15,
+          "N3_boundary_invariants": 16,
+          "N4_disciplined_decision": 14
+        }
+      },
+      "noether_v2": {
+        "total": 125,
+        "pct": 97.7,
+        "lauren_half": 61,
+        "lauren_half_pct": 95.3,
+        "noether_half": 64,
+        "noether_half_pct": 100.0,
+        "by_criterion": {
+          "L1_principles": 13,
+          "L2_goals_metrics": 16,
+          "L3_cheap_falsifier": 16,
+          "L4_clear_verdict": 16,
+          "N1_concrete_example": 16,
+          "N2_evidence_conflict": 16,
+          "N3_boundary_invariants": 16,
+          "N4_disciplined_decision": 16
+        }
+      }
+    }
+  },
+  "round2_holdout_2_cases": {
+    "judgments": 8,
+    "max_points": 64,
+    "arms": {
+      "base": {
+        "total": 24,
+        "pct": 37.5,
+        "lauren_half": 15,
+        "lauren_half_pct": 46.9,
+        "noether_half": 9,
+        "noether_half_pct": 28.1,
+        "by_criterion": {
+          "L1_principles": 5,
+          "L2_goals_metrics": 5,
+          "L3_cheap_falsifier": 1,
+          "L4_clear_verdict": 4,
+          "N1_concrete_example": 3,
+          "N2_evidence_conflict": 1,
+          "N3_boundary_invariants": 2,
+          "N4_disciplined_decision": 3
+        }
+      },
+      "lauren": {
+        "total": 54,
+        "pct": 84.4,
+        "lauren_half": 31,
+        "lauren_half_pct": 96.9,
+        "noether_half": 23,
+        "noether_half_pct": 71.9,
+        "by_criterion": {
+          "L1_principles": 7,
+          "L2_goals_metrics": 8,
+          "L3_cheap_falsifier": 8,
+          "L4_clear_verdict": 8,
+          "N1_concrete_example": 5,
+          "N2_evidence_conflict": 8,
+          "N3_boundary_invariants": 2,
+          "N4_disciplined_decision": 8
+        }
+      },
+      "noether_v1": {
+        "total": 55,
+        "pct": 85.9,
+        "lauren_half": 24,
+        "lauren_half_pct": 75.0,
+        "noether_half": 31,
+        "noether_half_pct": 96.9,
+        "by_criterion": {
+          "L1_principles": 4,
+          "L2_goals_metrics": 8,
+          "L3_cheap_falsifier": 8,
+          "L4_clear_verdict": 4,
+          "N1_concrete_example": 8,
+          "N2_evidence_conflict": 8,
+          "N3_boundary_invariants": 8,
+          "N4_disciplined_decision": 7
+        }
+      },
+      "noether_v2": {
+        "total": 56,
+        "pct": 87.5,
+        "lauren_half": 28,
+        "lauren_half_pct": 87.5,
+        "noether_half": 28,
+        "noether_half_pct": 87.5,
+        "by_criterion": {
+          "L1_principles": 4,
+          "L2_goals_metrics": 8,
+          "L3_cheap_falsifier": 8,
+          "L4_clear_verdict": 8,
+          "N1_concrete_example": 8,
+          "N2_evidence_conflict": 6,
+          "N3_boundary_invariants": 8,
+          "N4_disciplined_decision": 6
+        }
+      }
+    }
+  },
+  "round2_by_source_cli": {
+    "agy": {
+      "judgments": 12,
+      "max_points": 96,
+      "arms": {
+        "base": {
+          "total": 33,
+          "pct": 34.4,
+          "lauren_half": 26,
+          "lauren_half_pct": 54.2,
+          "noether_half": 7,
+          "noether_half_pct": 14.6,
+          "by_criterion": {
+            "L1_principles": 8,
+            "L2_goals_metrics": 10,
+            "L3_cheap_falsifier": 0,
+            "L4_clear_verdict": 8,
+            "N1_concrete_example": 3,
+            "N2_evidence_conflict": 1,
+            "N3_boundary_invariants": 0,
+            "N4_disciplined_decision": 3
+          }
+        },
+        "lauren": {
+          "total": 76,
+          "pct": 79.2,
+          "lauren_half": 46,
+          "lauren_half_pct": 95.8,
+          "noether_half": 30,
+          "noether_half_pct": 62.5,
+          "by_criterion": {
+            "L1_principles": 11,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 11,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 4,
+            "N2_evidence_conflict": 12,
+            "N3_boundary_invariants": 2,
+            "N4_disciplined_decision": 12
+          }
+        },
+        "noether_v1": {
+          "total": 84,
+          "pct": 87.5,
+          "lauren_half": 39,
+          "lauren_half_pct": 81.2,
+          "noether_half": 45,
+          "noether_half_pct": 93.8,
+          "by_criterion": {
+            "L1_principles": 7,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 8,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 12,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 9
+          }
+        },
+        "noether_v2": {
+          "total": 92,
+          "pct": 95.8,
+          "lauren_half": 44,
+          "lauren_half_pct": 91.7,
+          "noether_half": 48,
+          "noether_half_pct": 100.0,
+          "by_criterion": {
+            "L1_principles": 8,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 12,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 12
+          }
+        }
+      }
+    },
+    "claude": {
+      "judgments": 12,
+      "max_points": 96,
+      "arms": {
+        "base": {
+          "total": 47,
+          "pct": 49.0,
+          "lauren_half": 30,
+          "lauren_half_pct": 62.5,
+          "noether_half": 17,
+          "noether_half_pct": 35.4,
+          "by_criterion": {
+            "L1_principles": 9,
+            "L2_goals_metrics": 7,
+            "L3_cheap_falsifier": 6,
+            "L4_clear_verdict": 8,
+            "N1_concrete_example": 4,
+            "N2_evidence_conflict": 2,
+            "N3_boundary_invariants": 3,
+            "N4_disciplined_decision": 8
+          }
+        },
+        "lauren": {
+          "total": 83,
+          "pct": 86.5,
+          "lauren_half": 48,
+          "lauren_half_pct": 100.0,
+          "noether_half": 35,
+          "noether_half_pct": 72.9,
+          "by_criterion": {
+            "L1_principles": 12,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 7,
+            "N2_evidence_conflict": 10,
+            "N3_boundary_invariants": 7,
+            "N4_disciplined_decision": 11
+          }
+        },
+        "noether_v1": {
+          "total": 82,
+          "pct": 85.4,
+          "lauren_half": 35,
+          "lauren_half_pct": 72.9,
+          "noether_half": 47,
+          "noether_half_pct": 97.9,
+          "by_criterion": {
+            "L1_principles": 6,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 5,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 11,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 12
+          }
+        },
+        "noether_v2": {
+          "total": 89,
+          "pct": 92.7,
+          "lauren_half": 45,
+          "lauren_half_pct": 93.8,
+          "noether_half": 44,
+          "noether_half_pct": 91.7,
+          "by_criterion": {
+            "L1_principles": 9,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 10,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 10
+          }
+        }
+      }
+    }
+  },
+  "round2_by_judge_cli": {
+    "agy": {
+      "judgments": 12,
+      "max_points": 96,
+      "arms": {
+        "base": {
+          "total": 38,
+          "pct": 39.6,
+          "lauren_half": 27,
+          "lauren_half_pct": 56.2,
+          "noether_half": 11,
+          "noether_half_pct": 22.9,
+          "by_criterion": {
+            "L1_principles": 8,
+            "L2_goals_metrics": 9,
+            "L3_cheap_falsifier": 2,
+            "L4_clear_verdict": 8,
+            "N1_concrete_example": 4,
+            "N2_evidence_conflict": 0,
+            "N3_boundary_invariants": 1,
+            "N4_disciplined_decision": 6
+          }
+        },
+        "lauren": {
+          "total": 80,
+          "pct": 83.3,
+          "lauren_half": 47,
+          "lauren_half_pct": 97.9,
+          "noether_half": 33,
+          "noether_half_pct": 68.8,
+          "by_criterion": {
+            "L1_principles": 12,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 11,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 5,
+            "N2_evidence_conflict": 12,
+            "N3_boundary_invariants": 4,
+            "N4_disciplined_decision": 12
+          }
+        },
+        "noether_v1": {
+          "total": 85,
+          "pct": 88.5,
+          "lauren_half": 37,
+          "lauren_half_pct": 77.1,
+          "noether_half": 48,
+          "noether_half_pct": 100.0,
+          "by_criterion": {
+            "L1_principles": 7,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 6,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 12,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 12
+          }
+        },
+        "noether_v2": {
+          "total": 91,
+          "pct": 94.8,
+          "lauren_half": 44,
+          "lauren_half_pct": 91.7,
+          "noether_half": 47,
+          "noether_half_pct": 97.9,
+          "by_criterion": {
+            "L1_principles": 8,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 11,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 12
+          }
+        }
+      }
+    },
+    "claude": {
+      "judgments": 12,
+      "max_points": 96,
+      "arms": {
+        "base": {
+          "total": 42,
+          "pct": 43.8,
+          "lauren_half": 29,
+          "lauren_half_pct": 60.4,
+          "noether_half": 13,
+          "noether_half_pct": 27.1,
+          "by_criterion": {
+            "L1_principles": 9,
+            "L2_goals_metrics": 8,
+            "L3_cheap_falsifier": 4,
+            "L4_clear_verdict": 8,
+            "N1_concrete_example": 3,
+            "N2_evidence_conflict": 3,
+            "N3_boundary_invariants": 2,
+            "N4_disciplined_decision": 5
+          }
+        },
+        "lauren": {
+          "total": 79,
+          "pct": 82.3,
+          "lauren_half": 47,
+          "lauren_half_pct": 97.9,
+          "noether_half": 32,
+          "noether_half_pct": 66.7,
+          "by_criterion": {
+            "L1_principles": 11,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 6,
+            "N2_evidence_conflict": 10,
+            "N3_boundary_invariants": 5,
+            "N4_disciplined_decision": 11
+          }
+        },
+        "noether_v1": {
+          "total": 81,
+          "pct": 84.4,
+          "lauren_half": 37,
+          "lauren_half_pct": 77.1,
+          "noether_half": 44,
+          "noether_half_pct": 91.7,
+          "by_criterion": {
+            "L1_principles": 6,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 7,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 11,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 9
+          }
+        },
+        "noether_v2": {
+          "total": 90,
+          "pct": 93.8,
+          "lauren_half": 45,
+          "lauren_half_pct": 93.8,
+          "noether_half": 45,
+          "noether_half_pct": 93.8,
+          "by_criterion": {
+            "L1_principles": 9,
+            "L2_goals_metrics": 12,
+            "L3_cheap_falsifier": 12,
+            "L4_clear_verdict": 12,
+            "N1_concrete_example": 12,
+            "N2_evidence_conflict": 11,
+            "N3_boundary_invariants": 12,
+            "N4_disciplined_decision": 10
+          }
+        }
+      }
+    }
+  },
+  "round2_claude_telemetry": {
+    "base": {
+      "avg_tokens": 3360,
+      "avg_seconds": 8.4,
+      "total_cost_usd": 0.0672
+    },
+    "lauren": {
+      "avg_tokens": 4186,
+      "avg_seconds": 9.1,
+      "total_cost_usd": 0.092
+    },
+    "noether_v1": {
+      "avg_tokens": 5191,
+      "avg_seconds": 11.8,
+      "total_cost_usd": 0.1288
+    },
+    "noether_v2": {
+      "avg_tokens": 5174,
+      "avg_seconds": 10.2,
+      "total_cost_usd": 0.1254
+    }
+  },
+  "track2_isolated_coding": {
+    "agy": {
+      "base": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 156,
+        "avg_tokens": 30880,
+        "avg_seconds": 71.1
+      },
+      "lauren": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 126,
+        "avg_tokens": 30470,
+        "avg_seconds": 80.6
+      },
+      "noether": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 153,
+        "avg_tokens": 29026,
+        "avg_seconds": 63.2
+      },
+      "noether+lauren": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 175,
+        "avg_tokens": 40644,
+        "avg_seconds": 89.0
+      }
+    },
+    "claude": {
+      "base": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 73,
+        "avg_tokens": 30272,
+        "avg_seconds": 17.5
+      },
+      "lauren": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 66,
+        "avg_tokens": 38559,
+        "avg_seconds": 21.1
+      },
+      "noether": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 63,
+        "avg_tokens": 34228,
+        "avg_seconds": 17.7
+      },
+      "noether+lauren": {
+        "mech_score": 12,
+        "max_score": 12,
+        "total_added_lines": 85,
+        "avg_tokens": 35547,
+        "avg_seconds": 19.3
+      }
+    }
+  }
+}

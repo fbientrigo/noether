@@ -6,7 +6,7 @@ Noether separa seis responsabilidades. El asistente prepara el contrato, el moto
 
 Ejecuta `noether init --task iva` en la raíz del proyecto. Usa un identificador corto con letras ASCII, números, guiones o guiones bajos. Para un experimento usa `noether init --task ensayo --mode scientific`. La carpeta `.noether/` se excluye localmente mediante Git. No la publiques. Puede contener datos sensibles y registros completos.
 
-Completa `01_CONTRACT.md` en la carpeta de la tarea. Conserva las líneas `Mode` y `Base SHA` y los encabezados del modelo. Ejemplo de las restricciones de un cambio.
+Completa `01_CONTRACT.md` en la carpeta de la tarea. Conserva las líneas `Mode` y `Base SHA`, los encabezados del modelo y cualquier ruta detectada en `## Project context` (si tu repositorio incluye archivos o skills como `/design-principles`, `/project-goals`, `.noether/PRINCIPLES.md`, `.noether/GOALS.md`, `DESIGN_PRINCIPLES.md` o `PROJECT_GOALS.md`, `noether init` los enlaza automáticamente y `noether status` los lista). Ejemplo de las restricciones de un cambio.
 
 ```md
 ## Protected paths
