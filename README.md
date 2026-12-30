@@ -8,7 +8,7 @@
   <a href="https://github.com/fbientrigo/noether/stargazers"><img src="https://img.shields.io/github/stars/fbientrigo/noether?style=flat-square&color=0B1120&label=stars" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-0B1120?style=flat-square" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/works%20with-Claude%20%C2%B7%20Codex%20%C2%B7%20agy%20%C2%B7%20Pi%20%C2%B7%20Cursor-06B6D4?style=flat-square" alt="Works with Claude, Codex, agy, Pi, Cursor">
-  <img src="https://img.shields.io/badge/tests-56%20passing-10B981?style=flat-square" alt="56 tests passing">
+  <a href="https://github.com/fbientrigo/noether/actions/workflows/tests.yml"><img src="https://github.com/fbientrigo/noether/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0B1120?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -40,7 +40,7 @@ Coding agents often edit before understanding the problem, break working behavio
 
 From the benchmark (`triage_redis_cache`, `claude-sonnet-5-5` in `--safe-mode`, no tools): a stakeholder asks for Redis because a customer hit a 2 s delay on a 40 req/s SQLite service (p95 is 85 ms against a 150 ms target). Logs show 1% of requests take about 1.8 s and line up with a nightly backup lock.
 
-| No skill (baseline), 4 of 8 | Noether (latest), 8 of 8 |
+| No skill (baseline), 4 of 8 | Noether, 8 of 8 |
 | --- | --- |
 | Rejects Redis and suggests online SQLite backups (`sqlite3.Connection.backup` or `VACUUM INTO`). | Gives a concrete before/after case: a 02:00:00.5 request drops from 1.8 s to about 80 ms while p95 stays under 150 ms. |
 | Accepts the "1% affected by the nightly cron" claim as fact. | Spots the math conflict: at 40 req/s, one 1.8 s nightly lock affects about 72 requests a day (far below 1%), so either the cron runs more often or the sample is different. |
@@ -50,7 +50,7 @@ From the benchmark (`triage_redis_cache`, `claude-sonnet-5-5` in `--safe-mode`, 
 ## Numbers
 
 <p align="center">
-  <img src="assets/benchmark-scores.svg" width="880" alt="Noether latest scores 94.3% overall compared with 86.5% for v1.1.0, 82.8% for Lauren Tan's 3-skill pattern, and 41.7% for the no-skill baseline across agy and claude.">
+  <img src="assets/benchmark-scores.svg" width="880" alt="Noether scores 94.3% overall compared with 82.8% for Lauren Tan's 3-skill pattern and 41.7% for the no-skill baseline across agy and claude.">
 </p>
 
 <p align="center">
@@ -63,8 +63,7 @@ Six engineering interview and triage cases (four dev, two unseen holdout) were r
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | No skill (baseline) | 41.7% (80) | 43.8% (56) | 37.5% (24) | 34.4% (33) | 49.0% (47) | 8.4 s, $0.0672 |
 | 3-skill pattern (Lauren Tan)* | 82.8% (159) | 82.0% (105) | 84.4% (54) | 79.2% (76) | 86.5% (83) | 9.1 s, $0.0920 |
-| Noether v1.1.0 | 86.5% (166) | 86.7% (111) | 85.9% (55) | 87.5% (84) | 85.4% (82) | 11.8 s, $0.1288 |
-| **Noether (latest)** | **94.3% (181)** | **97.7% (125)** | **87.5% (56)** | **95.8% (92)** | **92.7% (89)** | **10.2 s, $0.1254** |
+| **Noether** | **94.3% (181)** | **97.7% (125)** | **87.5% (56)** | **95.8% (92)** | **92.7% (89)** | **10.2 s, $0.1254** |
 
 *Faithful ~390-word implementation of Lauren Tan's (`@poteto`, Dec 2026) `/design-principles`, `/project-goals`, and `/empirical-research` pattern, since no canonical `SKILL.md` trio was published.
 
@@ -73,7 +72,7 @@ Other recorded checks and limits:
 - Isolated Git coding tasks (Track 2, 16 runs across 2 Python repos with protected files, a scope-creep trap, and hidden tests): every arm passed 12 of 12 mechanical checks on both CLIs. Noether produced the shortest diffs on `claude` (+63 lines vs. +66 for the 3-skill pattern and +73 for baseline) and the fastest runs on `agy` (63.2 s vs. 80.6 s and 71.1 s).
 - Codex CLI interviews (`gpt-6.3-astra medium`, [docs/benchmark.md](docs/benchmark.md)): 23 of 25 points vs. 11 of 25 without the skill across five new SWE-bench Verified and Terminal-Bench 2 cases (+8.9% tokens).
 - Terminal-Bench 2 ([benchmarks/README.md](benchmarks/README.md)): 8 paired candidates generated before hitting a 5-hour quota cap; only 1 candidate finished Docker grading (`reward=1`), so no aggregate pass rate is reported.
-- Local model context: in v1.1.0, `skills/noether/SKILL.md` measured 851 to 999 tokens across Qwen2.5-Coder-7B, Llama-3.1-8B, Mistral-7B-v0.3, and Gemma-3-4B. The latest edits add 52 words (435 characters) while averaging 5,174 vs. 5,191 tokens per run on `claude`. Passing `--compact` (or `execution=local`) cuts `audit` handoffs from 8.3k-10.5k to 1.2k-1.5k tokens and `brief` handoffs from 9.9k-12.7k to 1.2k-1.6k tokens.
+- Local model context: `skills/noether/SKILL.md` is 564 words (about 1,000 tokens across Qwen2.5-Coder-7B, Llama-3.1-8B, Mistral-7B-v0.3, and Gemma-3-4B; references load on demand). Passing `--compact` (or `execution=local`) cuts `audit` handoffs from 8.3k-10.5k to 1.2k-1.5k tokens and `brief` handoffs from 9.9k-12.7k to 1.2k-1.6k tokens.
 - Limits: these runs are small (`n=6` interviews, `n=2` sandboxed coding tasks) and do not substitute for a full leaderboard or multi-week repo benchmarks. See [docs/alineamiento.md](docs/alineamiento.md) and [docs/evaluacion.md](docs/evaluacion.md) for the manual blind-review rubric.
 
 ## How it works

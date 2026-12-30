@@ -19,19 +19,18 @@ def make_scores_svg() -> str:
         ("claude (Sonnet 5.5)", SUMMARY["round2_by_source_cli"]["claude"]["arms"]),
     ]
     series = [
-        ("noether_v2", "Noether (latest)", "#22D3EE", "#ECFEFF", True),
-        ("noether_v1", "Noether v1.1.0", "#38BDF8", "#BAE6FD", False),
+        ("noether_v2", "Noether", "#22D3EE", "#ECFEFF", True),
         ("lauren", "3-skill pattern (Lauren Tan)", "#A78BFA", "#DDD6FE", False),
         ("base", "No skill (baseline)", "#64748B", "#CBD5E1", False),
     ]
 
     width = 880
-    height = 510
+    height = 445
     left_x = 248
     bar_max_w = 530
     start_y = 112
-    group_h = 74
-    bar_h = 12
+    group_h = 60
+    bar_h = 13
     bar_gap = 4
 
     parts = [
@@ -52,7 +51,7 @@ def make_scores_svg() -> str:
     ]
 
     lx = 32
-    offsets = [160, 155, 225, 160]
+    offsets = [140, 235, 165]
     for (key, label, color, _, bold), step in zip(series, offsets):
         parts.append(f'  <rect x="{lx}" y="79" width="12" height="12" rx="3" fill="{color}"/>')
         fw = "700" if bold else "500"
@@ -68,7 +67,7 @@ def make_scores_svg() -> str:
 
     for r_idx, (row_label, arms_data) in enumerate(rows):
         gy = start_y + r_idx * group_h
-        parts.append(f'  <text x="32" y="{gy + 33}" fill="#E2E8F0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="600">{row_label}</text>')
+        parts.append(f'  <text x="32" y="{gy + 27}" fill="#E2E8F0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="600">{row_label}</text>')
         for s_idx, (key, _, color, text_col, bold) in enumerate(series):
             by = gy + s_idx * (bar_h + bar_gap)
             pct = float(arms_data[key]["pct"])
@@ -96,7 +95,7 @@ def make_criteria_svg() -> str:
         ("L4_clear_verdict", "Triage verdict"),
     ]
     series = [
-        ("noether_v2", "Noether (latest)", "#22D3EE", "#ECFEFF", True),
+        ("noether_v2", "Noether", "#22D3EE", "#ECFEFF", True),
         ("lauren", "3-skill pattern (Lauren Tan)", "#A78BFA", "#DDD6FE", False),
         ("base", "No skill (baseline)", "#64748B", "#CBD5E1", False),
     ]

@@ -13,7 +13,7 @@
   <text x="32" y="42" fill="#F8FAFC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="700">Score by criterion (out of 24 blinded evaluations)</text>
   <text x="32" y="64" fill="#94A3B8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5">Noether hits 24 of 24 on five of eight criteria (examples, invariants, goals, falsifier, and triage verdict)</text>
   <rect x="32" y="79" width="12" height="12" rx="3" fill="#22D3EE"/>
-  <text x="50" y="89.5" fill="#F8FAFC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700">Noether (latest)</text>
+  <text x="50" y="89.5" fill="#F8FAFC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700">Noether</text>
   <rect x="207" y="79" width="12" height="12" rx="3" fill="#A78BFA"/>
   <text x="225" y="89.5" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="500">3-skill pattern (Lauren Tan)</text>
   <rect x="442" y="79" width="12" height="12" rx="3" fill="#64748B"/>
