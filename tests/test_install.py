@@ -223,6 +223,21 @@ class InstallTests(unittest.TestCase):
                 self.assertFalse((home / ".agents/skills" / name).exists())
                 self.assertFalse((custom.parent / name).exists())
 
+    def test_user_symlink_parent_is_still_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d).resolve()
+            home = base / "home"
+            real_dir = base / "real"
+            real_dir.mkdir()
+            linked_parent = base / "linked"
+            try:
+                linked_parent.symlink_to(real_dir, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlink creation not permitted in this environment")
+            p = self.run_installer(home, "--target", str(linked_parent / "noether"))
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("Refusing linked parent path", p.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

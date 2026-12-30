@@ -118,8 +118,15 @@ def preflight(paths: list[Path], command: Path) -> None:
         )
     ):
         raise RuntimeError(f"Refusing to replace unowned or linked command: {command}")
+    system_symlinks = (
+        {Path("/var"), Path("/tmp"), Path("/etc")}
+        if sys.platform == "darwin"
+        else set()
+    )
     for p in [*paths, command]:
         for parent in p.parents:
+            if parent in system_symlinks:
+                continue
             if parent.exists() and parent.is_symlink():
                 raise RuntimeError(f"Refusing linked parent path: {parent}")
 
