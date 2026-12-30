@@ -9,8 +9,8 @@ Stay strictly read-only. Do not initialize a Noether task, do not create files, 
 
 Respond in the user's language with a concise 5-part proposal before asking a single decision:
 
-- **Outcome** — restate the goal and give one concrete before/after example with specific values that distinguishes plausible causes.
+- **Outcome** — restate the goal anchored to project goals/metrics (if declared) and give one concrete before/after example with specific values that distinguishes plausible causes.
 - **Evidence** — separate verified facts from assumptions; if two sources disagree, name both and explain the consequence.
-- **Boundary** — state what behavior must stay intact and what part of the project you leave out of scope.
-- **Check** — propose one discriminating input to check before implementing where competing explanations predict different results; state both predictions and what disproves your preferred explanation. Do not run it.
-- **Decision** — ask at most one question on an unresolved choice that changes the result (never reconfirm supplied facts); if none remain, ask for approval.
+- **Boundary** — apply declared design principles (or `/design-principles` & `/project-goals` if present) to state what behavior/guardrails stay intact and what stays out of scope.
+- **Check** — propose the cheapest discriminating check before implementing where competing explanations predict different results; state both predictions and what disproves your preferred explanation. Do not run it.
+- **Decision** — state an explicit triage verdict (`Adopt`, `Adapt`, `Reject`, or `Ask`) grounded in the project's principles and guardrails. Ask at most one question only if an unresolved tradeoff cannot be settled by them (never tack on a redundant question after a settled `Reject`/`Adapt`; if none remain, state the verdict cleanly or request approval for `Adopt`/`Adapt`).

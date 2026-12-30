@@ -833,6 +833,38 @@ def main() -> int:
 
 EFFORTS = ("low", "medium", "high", "xhigh")
 PERSONAL = Path.home() / ".config/noether/config.json"
+PROJECT_CONTEXT_CANDIDATES = (
+    ".noether/PRINCIPLES.md",
+    ".noether/GOALS.md",
+    "DESIGN_PRINCIPLES.md",
+    "PROJECT_GOALS.md",
+    "docs/design-principles.md",
+    "docs/project-goals.md",
+    ".claude/skills/design-principles/SKILL.md",
+    ".claude/skills/project-goals/SKILL.md",
+    ".agents/skills/design-principles/SKILL.md",
+    ".agents/skills/project-goals/SKILL.md",
+    ".cursor/skills/design-principles/SKILL.md",
+    ".cursor/skills/project-goals/SKILL.md",
+    "skills/design-principles/SKILL.md",
+    "skills/project-goals/SKILL.md",
+)
+
+
+def discover_project_context(root: Path | None = None) -> list[str]:
+    base = (root or repo_root()).resolve()
+    found: list[str] = []
+    for rel in PROJECT_CONTEXT_CANDIDATES:
+        candidate = base / rel
+        if candidate.is_symlink() or not candidate.is_file():
+            continue
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            continue
+        if resolved.is_relative_to(base):
+            found.append(rel)
+    return found
 
 
 def read_settings(path):
@@ -953,8 +985,13 @@ def dispatch(a: argparse.Namespace) -> int:
     if a.cmd == "night":
         return night(a)
     if a.cmd == "status":
-        state = read_settings(repo_root() / ".noether/night.json")
-        result = {"settings": preferences(), "night": state or None}
+        root = repo_root()
+        state = read_settings(root / ".noether/night.json")
+        result = {
+            "settings": preferences(),
+            "night": state or None,
+            "project_context": discover_project_context(root),
+        }
         if a.task:
             d = task_path(a.task)
             result.update(
@@ -1028,8 +1065,16 @@ def dispatch(a: argparse.Namespace) -> int:
         if not contract.exists():
             base = git("rev-parse", "HEAD")
             write_json(init_meta, {"mode": a.mode})
+            ctx = discover_project_context(repo_root())
+            ctx_block = (
+                "\n## Project context\n"
+                + "\n".join(f"- {path}" for path in ctx)
+                + "\n"
+                if ctx
+                else ""
+            )
             contract.write_text(
-                f"# {a.task}\n\nMode: {a.mode}\nBase SHA: {base}\n\n## Goal\nDescribe the outcome.\n\n## Acceptance criteria\n- [ ] Define observable success\n\n## Assumptions\n- None\n\n## Protected paths\n- None\n\n## Invariants\n- None\n\n## Approval\nPending\n",
+                f"# {a.task}\n\nMode: {a.mode}\nBase SHA: {base}\n\n## Goal\nDescribe the outcome.\n{ctx_block}\n## Acceptance criteria\n- [ ] Define observable success\n\n## Assumptions\n- None\n\n## Protected paths\n- None\n\n## Invariants\n- None\n\n## Approval\nPending\n",
                 encoding="utf-8",
             )
         else:

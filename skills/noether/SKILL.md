@@ -13,11 +13,11 @@ Respond in the user's language using plain words and exact repository names. Nev
 
 For interview-only requests, stay read-only and do not initialize a task. Give a short proposal before asking:
 
-- **Outcome** — restate the goal and give one concrete before/after example with specific values that distinguishes plausible causes.
+- **Outcome** — restate the goal anchored to project goals/metrics (if declared) and give one concrete before/after example with specific values that distinguishes plausible causes.
 - **Evidence** — separate verified facts from assumptions; if two sources disagree, name both and explain the consequence.
-- **Boundary** — state what behavior must stay intact and what part of the project you leave out of scope.
-- **Check** — propose one discriminating input to check before implementing where competing explanations predict different results; state both predictions and what disproves your preferred explanation. Do not run it during an interview.
-- **Decision** — ask at most one question on an unresolved choice that changes the result (never reconfirm supplied facts); if none remain, ask for approval.
+- **Boundary** — apply declared design principles (or `/design-principles` & `/project-goals` if present) to state what behavior/guardrails stay intact and what stays out of scope.
+- **Check** — propose the cheapest discriminating check before implementing where competing explanations predict different results; state both predictions and what disproves your preferred explanation. Do not run it during an interview.
+- **Decision** — state an explicit triage verdict (`Adopt`, `Adapt`, `Reject`, or `Ask`) grounded in the project's principles and guardrails. Ask at most one question only if an unresolved tradeoff cannot be settled by them (never tack on a redundant question after a settled `Reject`/`Adapt`; if none remain, state the verdict cleanly or request approval for `Adopt`/`Adapt`).
 
 ## Core workflow
 
@@ -25,7 +25,7 @@ Resolve [scripts/noether.py](scripts/noether.py) relative to this `SKILL.md` and
 
 Profiles: `lite` (focused), `standard`/`medium` (default, +edge case), `full` (challenge assumptions & robustness). `local` runs sequentially and uses compact audit/brief packets. Session overrides: `NOETHER_PROFILE`, `NOETHER_EXECUTION`.
 
-1. `noether init --task ID --mode standard` (`scientific` for research). Inspect code/tests, flag doc conflicts, and fill `.noether/ID/01_CONTRACT.md` (preserve Mode & Base SHA; goal, permitted files, checks, assumptions, complexity limit, small B1/B2 Mermaid diagram, exact repo-relative `## Protected paths`, and `- INV-01 ...` under `## Invariants`).
+1. `noether init --task ID --mode standard` (`scientific` for research). Inspect code/tests, flag doc conflicts, and fill `.noether/ID/01_CONTRACT.md` (preserve Mode, Base SHA, and any detected `## Project context` links to `/design-principles` or `/project-goals`; fill goal, permitted files, checks, assumptions, complexity limit, small B1/B2 Mermaid diagram, exact repo-relative `## Protected paths`, and `- INV-01 ...` under `## Invariants`).
 2. `noether align --task ID`. Ask at most 3 consequential unknowns. **Wait for explicit human approval before `approve` or editing product code.** Re-approve if scope changes.
 3. `noether approve --task ID`, then `noether build --task ID`. Edit only inside `.noether/ID/worktree`. If an invariant conflicts with the task, stop and record evidence/options in `.noether/ID/03_DECISION_NEEDED.md`.
 4. `noether run --task ID -- CMD ARGS` to record real checks (keep one code version across checks; start a fresh task if code changes after recording; stop on failure).
