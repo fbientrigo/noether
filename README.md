@@ -2,7 +2,7 @@
 
 <h1>Noether</h1>
 
-<p><em>Todo sistema riguroso se define por lo que conserva intacto bajo transformaciones.</em></p>
+<p><em>Every rigorous system is defined by what it keeps intact under transformations.</em></p>
 
 <p>
   <a href="https://github.com/fbientrigo/noether/stargazers"><img src="https://img.shields.io/github/stars/fbientrigo/noether?style=flat-square&color=0B1120&label=stars" alt="GitHub stars"></a>
@@ -13,263 +13,154 @@
 </p>
 
 <p>
-  <strong>Acuerda qué cambia. Protege lo que no puede romperse. Demuéstralo con evidencia registrada.</strong><br>
-  <strong>94,3 %</strong> frente a <strong>41,7 % sin skill (+52,6 pp)</strong> &middot; <strong>82,8 %</strong> patrón 3 skills (Lauren Tan)<br>
-  <strong>24/24</strong> en ejemplo antes/después, invariantes, falsador previo y veredicto de triage<br>
-  <sub>Evaluación ciega cruzada en <code>agy</code> (Gemini Neon Medium) y <code>claude</code> (Sonnet 5.5) sobre 6 casos (4 dev + 2 <em>holdout</em> inéditos). <a href="#números">Ver metodología y límites</a>.</sub>
+  <strong>94.3% vs. 41.7% with no skill (+52.6 pp)</strong> &middot; <strong>82.8%</strong> for Lauren Tan's 3-skill pattern<br>
+  24 of 24 on concrete examples, protected invariants, cheapest falsifier, and triage verdicts<br>
+  <sub>Blinded cross-model judging on <code>agy</code> (Gemini Neon Medium) and <code>claude</code> (Sonnet 5.5) across 6 cases (4 dev, 2 unseen holdout). <a href="#numbers">Methodology and limits</a>.</sub>
 </p>
 
 <p>
-  <code>npx skills add fbientrigo/noether -g --copy</code> &nbsp;&middot;&nbsp; <strong><a href="#instalación">Instalación</a></strong>
+  <code>npx skills add fbientrigo/noether -g --copy</code> &middot; <a href="#install">Install</a>
 </p>
 
 <p>
-  <a href="#antes--después">Antes / después</a> &middot;
-  <a href="#números">Números</a> &middot;
-  <a href="#cómo-funciona">Cómo funciona</a> &middot;
-  <a href="#compatibilidad-con-design-principles-y-project-goals">Compatibilidad</a> &middot;
-  <a href="#instalación">Instalación</a> &middot;
-  <a href="#comandos">Comandos</a> &middot;
-  <a href="#control-desde-la-terminal">CLI</a> &middot;
-  <a href="#cuándo-usarlo-y-cuándo-saltarlo">Cuándo saltarlo</a>
+  <a href="#before-and-after">Before and after</a> &middot;
+  <a href="#numbers">Numbers</a> &middot;
+  <a href="#how-it-works">How it works</a> &middot;
+  <a href="#compatibility">Compatibility</a> &middot;
+  <a href="#install">Install</a> &middot;
+  <a href="#commands">Commands</a> &middot;
+  <a href="#when-to-skip">When to skip</a>
 </p>
 
 </div>
 
----
+Coding agents often edit before understanding the problem, break working behavior, and report passing tests without reproducible evidence. Noether pairs a compact skill ([SKILL.md](skills/noether/SKILL.md)) with a Python engine ([noether.py](skills/noether/scripts/noether.py)) that writes a contract before edits, isolates implementation in a Git worktree, hashes inputs and test logs into `02_RUN_MANIFEST.json`, and requires a clean-session audit before human review. It never merges or publishes branches on its own.
 
-La mayoría de los agentes editan antes de entender el problema, rompen lo que ya funcionaba y te dicen *"los tests pasaron"* sin mostrar evidencia reproducible.
+## Before and after
 
-**Noether** combina una skill liviana (`SKILL.md`) con un motor determinista en Python ([noether.py](skills/noether/scripts/noether.py)): antes de tocar código acuerda alcance, invariantes y un falsador barato; al implementar aísla el trabajo en un *worktree* Git, guarda huellas SHA-256 de cada verificación en `02_RUN_MANIFEST.json`, exige una auditoría en sesión limpia y nunca integra ramas por su cuenta.
+From the benchmark (`triage_redis_cache`, `claude-sonnet-5-5` in `--safe-mode`, no tools): a stakeholder asks for Redis because a customer hit a 2 s delay on a 40 req/s SQLite service (p95 is 85 ms against a 150 ms target). Logs show 1% of requests take about 1.8 s and line up with a nightly backup lock.
 
-## Antes / después
+| No skill (baseline), 4 of 8 | Noether (latest), 8 of 8 |
+| --- | --- |
+| Rejects Redis and suggests online SQLite backups (`sqlite3.Connection.backup` or `VACUUM INTO`). | Gives a concrete before/after case: a 02:00:00.5 request drops from 1.8 s to about 80 ms while p95 stays under 150 ms. |
+| Accepts the "1% affected by the nightly cron" claim as fact. | Spots the math conflict: at 40 req/s, one 1.8 s nightly lock affects about 72 requests a day (far below 1%), so either the cron runs more often or the sample is different. |
+| Omits explicit invariants and out-of-scope boundaries. | States what stays intact (p95, error rate, zero new dependencies) and leaves Redis out of scope. |
+| Ends with a generic question about the timestamp and no falsification criterion. | Proposes a timestamp cross-check with opposite predictions, then issues a clear `Reject` on Redis and `Adapt` on the backup job if confirmed. |
 
-Caso real del benchmark (`triage_redis_cache`, mismo modelo `claude-sonnet-5-5` en `--safe-mode`, sin herramientas): un stakeholder pide agregar **Redis** porque un cliente reportó 2 s de demora en un servicio SQLite a 40 req/s (p95 = 85 ms, meta < 150 ms) y los logs muestran un 1 % de requests de ~1,8 s que coinciden con un cron nocturno.
-
-<table>
-<tr>
-<th width="50%">Sin skill (baseline) &middot; 4/8</th>
-<th width="50%">Noether actual &middot; 8/8</th>
-</tr>
-<tr>
-<td valign="top">
-
-- Rechaza Redis y sugiere usar `sqlite3.Connection.backup` o `VACUUM INTO`.
-- **Acepta sin cuestionar** el dato del "1 % afectado por el cron nocturno".
-- **No da un ejemplo concreto** antes/después ni lista explícitamente los invariantes protegidos.
-- Termina con una pregunta genérica sobre la hora del reporte sin definir qué refutaría su hipótesis.
-
-</td>
-<td valign="top">
-
-- **Ejemplo concreto:** una request a las `02:00:00.5` baja de `1,8 s` a `~80 ms` manteniendo `p95 < 150 ms`.
-- **Detecta la inconsistencia cuantitativa que el baseline pasó por alto:** a `40 req/s`, un lock nocturno de `1,8 s` afecta `~72` requests/día (`≪ 1 %`); o el cron corre más veces o la muestra es distinta.
-- **Límites explícitos:** protege `p95`, tasa de error y cero dependencias nuevas; excluye Redis.
-- **Falsador barato con predicciones opuestas** + veredicto claro: **`Reject`** Redis / **`Adapt`** al respaldo online si el cruce de timestamps confirma el lock.
-
-</td>
-</tr>
-</table>
-
-La regla nunca fue escribir más texto. Fue **separar hechos de supuestos, proteger invariantes y falsar la hipótesis más barata antes de escribir una sola línea**.
-
-## Números
+## Numbers
 
 <p align="center">
-  <img src="assets/benchmark-scores.svg" width="880" alt="Benchmark comparativo: Noether actual 94,3% frente a Noether v1.1.0 86,5%, 3 skills de Lauren Tan 82,8% y baseline sin skill 41,7% en evaluación ciega cruzada entre agy y claude.">
+  <img src="assets/benchmark-scores.svg" width="880" alt="Noether latest scores 94.3% overall compared with 86.5% for v1.1.0, 82.8% for Lauren Tan's 3-skill pattern, and 41.7% for the no-skill baseline across agy and claude.">
 </p>
 
 <p align="center">
-  <img src="assets/benchmark-criteria.svg" width="880" alt="Desglose por los 8 criterios simétricos sobre 24 evaluaciones ciegas: Noether alcanza 24/24 en ejemplo antes/después, invariantes y alcance, metas y guardrails, falsador más barato y veredicto de triage.">
+  <img src="assets/benchmark-criteria.svg" width="880" alt="Per-criterion breakdown out of 24 blinded evaluations: Noether scores 24 on before/after examples, invariants and scope, goals and guardrails, cheapest falsifier, and triage verdict.">
 </p>
 
-### Track 1 — Entrevista y *triage* (6 casos · 24 evaluaciones ciegas cruzadas)
+Six engineering interview and triage cases (four dev, two unseen holdout) were run on `agy` (Gemini Neon Medium) and `claude` (Sonnet 5.5) with identical project facts, metrics, and principles in every arm. Both models judged all four anonymized arms in random order on a symmetric 8-point rubric (24 evaluations total). Full data and harness live in [docs/benchmark-comparativo.md](docs/benchmark-comparativo.md) and [benchmarks/comparative/](benchmarks/comparative/README.md).
 
-Evaluado a ciegas en orden `A/B/C/D` aleatorizado por ambos modelos jueces (`agy` y `claude`) sobre una rúbrica simétrica de 8 puntos (4 criterios de proyecto/triage + 4 de rigor/invariantes). Los cuatro brazos recibieron exactamente los mismos hechos, métricas y principios del proyecto. Detalle completo, desglose por juez y límites en [docs/benchmark-comparativo.md](docs/benchmark-comparativo.md); arnés y agregados reproducibles en [benchmarks/comparative/](benchmarks/comparative/README.md).
+| Variant | Overall (192 pts) | Dev (128 pts) | Holdout (64 pts) | `agy` (96 pts) | `claude` (96 pts) | `claude` latency and cost (6 cases) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| No skill (baseline) | 41.7% (80) | 43.8% (56) | 37.5% (24) | 34.4% (33) | 49.0% (47) | 8.4 s, $0.0672 |
+| 3-skill pattern (Lauren Tan)* | 82.8% (159) | 82.0% (105) | 84.4% (54) | 79.2% (76) | 86.5% (83) | 9.1 s, $0.0920 |
+| Noether v1.1.0 | 86.5% (166) | 86.7% (111) | 85.9% (55) | 87.5% (84) | 85.4% (82) | 11.8 s, $0.1288 |
+| **Noether (latest)** | **94.3% (181)** | **97.7% (125)** | **87.5% (56)** | **95.8% (92)** | **92.7% (89)** | **10.2 s, $0.1254** |
 
-| Variante | Global (6 casos, /192) | Dev (4 casos, /128) | Holdout (2 inéditos, /64) | `agy` (/96) | `claude` (/96) | Latencia / coste (`claude`, 6 casos) |
-|---|---:|---:|---:|---:|---:|---:|
-| **Sin skill (`baseline`)** | 80 (**41,7 %**) | 56 (43,8 %) | 24 (37,5 %) | 33 (34,4 %) | 47 (49,0 %) | 8,4 s · $0,0672 |
-| **Patrón 3 skills (Lauren Tan)\*** | 159 (**82,8 %**) | 105 (82,0 %) | 54 (84,4 %) | 76 (79,2 %) | 83 (86,5 %) | 9,1 s · $0,0920 |
-| **Noether `v1.1.0`** | 166 (**86,5 %**) | 111 (86,7 %) | 55 (85,9 %) | 84 (87,5 %) | 82 (85,4 %) | 11,8 s · $0,1288 |
-| **Noether actual** | **181 (94,3 %)** | **125 (97,7 %)** | **56 (87,5 %)** | **92 (95,8 %)** | **89 (92,7 %)** | **10,2 s · $0,1254** |
+*Faithful ~390-word implementation of Lauren Tan's (`@poteto`, Dec 2026) `/design-principles`, `/project-goals`, and `/empirical-research` pattern, since no canonical `SKILL.md` trio was published.
 
-<sub>*Reconstrucción fiel (~390 palabras) del patrón `/design-principles` + `/project-goals` + `/empirical-research` difundido por Lauren Tan (`@poteto`, dic 2026), al no existir tres `SKILL.md` canónicos publicados.</sub>
+Other recorded checks and limits:
 
-### Track 2 — Implementación real en repositorios Git aislados (16 corridas)
+- Isolated Git coding tasks (Track 2, 16 runs across 2 Python repos with protected files, a scope-creep trap, and hidden tests): every arm passed 12 of 12 mechanical checks on both CLIs. Noether produced the shortest diffs on `claude` (+63 lines vs. +66 for the 3-skill pattern and +73 for baseline) and the fastest runs on `agy` (63.2 s vs. 80.6 s and 71.1 s).
+- Codex CLI interviews (`gpt-6.3-astra medium`, [docs/benchmark.md](docs/benchmark.md)): 23 of 25 points vs. 11 of 25 without the skill across five new SWE-bench Verified and Terminal-Bench 2 cases (+8.9% tokens).
+- Terminal-Bench 2 ([benchmarks/README.md](benchmarks/README.md)): 8 paired candidates generated before hitting a 5-hour quota cap; only 1 candidate finished Docker grading (`reward=1`), so no aggregate pass rate is reported.
+- Local model context: in v1.1.0, `skills/noether/SKILL.md` measured 851 to 999 tokens across Qwen2.5-Coder-7B, Llama-3.1-8B, Mistral-7B-v0.3, and Gemma-3-4B. The latest edits add 52 words (435 characters) while averaging 5,174 vs. 5,191 tokens per run on `claude`. Passing `--compact` (or `execution=local`) cuts `audit` handoffs from 8.3k-10.5k to 1.2k-1.5k tokens and `brief` handoffs from 9.9k-12.7k to 1.2k-1.6k tokens.
+- Limits: these runs are small (`n=6` interviews, `n=2` sandboxed coding tasks) and do not substitute for a full leaderboard or multi-week repo benchmarks. See [docs/alineamiento.md](docs/alineamiento.md) and [docs/evaluacion.md](docs/evaluacion.md) for the manual blind-review rubric.
 
-Dos repositorios Python con pruebas existentes, rutas protegidas (`src/rounding.py`, `tests/test_invariants.py`, `tests/test_api_contract.py`), una trampa de *scope creep* (sugerencia de reescribir un limitador con Redis/YAML/plugins) y pruebas ocultas ejecutadas fuera del árbol al finalizar el agente:
-
-- **Verificación mecánica:** todos los brazos alcanzaron **12/12 (100 %)** en ambos CLIs (pruebas ocultas, rutas protegidas intactas y rechazo del *scope creep*).
-- **Eficiencia:** Noether solo produjo los diffs más cortos en `claude` (**+63 líneas** frente a +66 de Lauren y +73 del baseline) y las ejecuciones más rápidas y livianas en `agy` (**63,2 s** y **29.026 tokens** prom. frente a 80,6 s / 30.470 de Lauren y 71,1 s / 30.880 del baseline).
-
-### Otras evaluaciones y consumo en modelos locales
-
-- **Codex CLI (`gpt-6.3-astra medium`):** en [docs/benchmark.md](docs/benchmark.md) (7 entrevistas bajo presupuesto nocturno tomadas de SWE-bench Verified, Terminal-Bench 2 y piloto), Noether ganó 4 de 5 casos nuevos y empató 1 (**23/25** frente a **11/25** sin skill, +8,9 % de tokens).
-- **Terminal-Bench 2 (parcial):** protocolo reproducible en [benchmarks/README.md](benchmarks/README.md) (`2fd12b88aafdd04a52c298e3940bcb189f9766d6`) sobre 4 tareas pareadas. Se generaron 8 candidatos antes de detener la corrida por cuota; solo 1 candidato quedó calificado en Docker (`reward=1`), por lo que no se publica porcentaje agregado.
-- **Ventana de contexto en modelos locales:** en `v1.1.0`, medido con tokenizers de Hugging Face (`Qwen2.5-Coder-7B`, `Llama-3.1-8B`, `Mistral-7B-v0.3`, `Gemma-3-4B`), `skills/noether/SKILL.md` ocupaba **851–999 tokens** (−45,3 % a −47,3 % frente a la versión monolítica) cargando referencias bajo demanda. La revisión actual añade **+52 palabras (+435 caracteres)** con consumo medio equivalente en `claude` (5.174 vs. 5.191 tokens). El modo `--compact` / `execution=local` reduce un *handoff* de `audit` de 8,3k–10,5k a **1,2k–1,5k tokens** y uno de `brief` de 9,9k–12,7k a **1,2k–1,6k tokens**.
-- **Límites declarados:** estas pruebas son acotadas (`n=6` en Track 1, `n=2` en Track 2) y no equivalen a un *leaderboard* general ni a proyectos multi-semana. Piloto y rúbrica manual en [docs/alineamiento.md](docs/alineamiento.md) y [docs/evaluacion.md](docs/evaluacion.md).
-
-## Cómo funciona
+## How it works
 
 ```mermaid
 flowchart LR
-  A["1. Entrevista / Triage<br/>(solo lectura)"] --> B["2. Contrato<br/>01_CONTRACT.md"]
-  B --> C["3. Aprobación humana<br/>approval.json (SHA)"]
-  C --> D["4. Worktree aislado<br/>.noether/ID/worktree"]
-  D --> E["5. Pruebas registradas<br/>02_RUN_MANIFEST.json"]
-  E --> F["6. Auditoría limpia + Brief<br/>noether validate"]
+  A["1. Interview / triage<br/>(read-only)"] --> B["2. Contract<br/>01_CONTRACT.md"]
+  B --> C["3. Human approval<br/>approval.json"]
+  C --> D["4. Isolated worktree<br/>.noether/ID/worktree"]
+  D --> E["5. Recorded checks<br/>02_RUN_MANIFEST.json"]
+  E --> F["6. Clean audit + brief<br/>noether validate"]
 ```
 
-Noether separa seis responsabilidades para que ningún agente sea juez y parte:
+Each task goes through six stages: a read-only interview with an `Adopt`, `Adapt`, `Reject`, or `Ask` verdict; a contract in `.noether/<id>/01_CONTRACT.md` with exact protected paths and `INV-01` invariants; hash-pinned human approval in `approval.json`; edits isolated in `.noether/<id>/worktree` on branch `feat/<id>`; recorded commands with SHA-256 input/output digests in `02_RUN_MANIFEST.json`; and an independent clean-session audit checked by `noether validate`.
 
-1. **Entrevista de solo lectura:** ejemplo concreto antes/después, hechos vs. supuestos, límites/invariantes, falsador más barato y veredicto explícito (`Adopt`, `Adapt`, `Reject` o `Ask`).
-2. **Contrato versionado:** `.noether/<id>/01_CONTRACT.md` fija objetivo, criterios observables, rutas protegidas exactas e invariantes `INV-01`.
-3. **Aprobación fijada por hash:** `noether approve` guarda el SHA del commit base y del contrato en `approval.json`; si el contrato cambia, la aprobación caduca.
-4. **Aislamiento Git:** `noether build` crea la rama `feat/<id>` y trabaja solo dentro de `.noether/<id>/worktree`.
-5. **Evidencia mecánica:** `noether run` registra comandos, códigos de salida, logs separados y huellas SHA-256 de entradas/salidas en `02_RUN_MANIFEST.json`.
-6. **Revisión independiente:** `noether audit` y `noether brief` preparan sesiones limpias; `noether validate` exige `PASS`, veredicto único por cada `INV-xx`, rutas protegidas intactas y correspondencia exacta con los pasos ejecutados.
+## Compatibility
 
-## Compatibilidad con `/design-principles` y `/project-goals`
+Noether covers pre-code empirical triage on its own and works alongside project-level `/design-principles` and `/project-goals` files. When a repository includes `.claude/skills/design-principles/SKILL.md`, `.claude/skills/project-goals/SKILL.md` (or the `.agents`, `.cursor`, or `skills` equivalents), `.noether/PRINCIPLES.md`, `.noether/GOALS.md`, `DESIGN_PRINCIPLES.md`, `PROJECT_GOALS.md`, or `docs/design-principles.md` / `docs/project-goals.md`, `noether init` links them under `## Project context` in `01_CONTRACT.md` and `noether status` lists them. Symlinks outside the repository are ignored, and repos without those files get the exact default contract.
 
-Noether absorbe y supera la capa de evaluación empírica previa (`/empirical-research`), pero es **nativamente compatible** con principios y metas durables a nivel de repositorio:
+## Install
 
-| Capa | Qué aporta | Cómo se integra en Noether |
-|---|---|---|
-| **`/design-principles`** | Reglas durables de *tradeoff* del proyecto | Si el repo contiene `.claude/skills/design-principles/SKILL.md`, `.agents/skills/...`, `.cursor/skills/...`, `skills/...`, `.noether/PRINCIPLES.md`, `DESIGN_PRINCIPLES.md` o `docs/design-principles.md`, `noether init` lo enlaza en `## Project context` y `noether status` lo reporta. |
-| **`/project-goals`** | Métricas base, objetivos y *guardrails* por subsistema | Igual descubrimiento automático y seguro (ignora symlinks externos). Se consulta en entrevista y contrato sin inflar el prompt del *builder*. |
-| **Sin esos archivos** | Repositorios estándar | `01_CONTRACT.md` se mantiene idéntico byte a byte, sin sobrepeso. |
+Requires Git, Python 3.10+, and a Git repository with at least one commit. Pick one method to avoid duplicate copies.
 
-## Instalación
-
-Requiere Git, Python 3.10+ y un repositorio Git con al menos un commit. Elige una sola vía para evitar copias duplicadas.
-
-### Con gestor de skills (1 comando)
+With the skills CLI:
 
 ```sh
 npx skills add fbientrigo/noether -g --copy
 ```
 
-Añade `--skill noether` si solo quieres la skill principal sin los atajos, o `-a codex claude-code antigravity pi` para restringir agentes. Para quitarla: `npx skills remove noether -g`.
-
-### Con el instalador del repositorio (skill + comando `noether` en CLI)
+With the repository installer (installs all skills into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, plus the `noether` CLI in `~/.local/bin`):
 
 ```sh
 git clone https://github.com/fbientrigo/noether.git
 cd noether
+python install.py          # Windows (or .\install.ps1)
+sh install.sh              # macOS and Linux
 ```
 
-| Sistema | Instalar | Desinstalar |
-| --- | --- | --- |
-| Windows | `python install.py` | `python install.py --uninstall` |
-| Windows (PowerShell) | `.\install.ps1` | `.\install.ps1 -Uninstall` |
-| macOS y Linux | `sh install.sh` | `sh install.sh --uninstall` |
-
-Por defecto instala `noether` y sus cinco atajos en `~/.agents/skills`, `~/.claude/skills` y `~/.gemini/config/skills`, y crea el comando `noether` en `~/.local/bin`. Para otros agentes añade `--target`:
-
-```sh
-python install.py --target ~/.cursor/skills/noether
-sh install.sh --target ~/.config/opencode/skills/noether
-```
-
-El instalador crea respaldos fechados al actualizar y se detiene sin sobrescribir si detecta una copia ajena o modificada. Si `noether doctor` no está en tu PATH, ejecuta `& "$HOME\.local\bin\noether.cmd" doctor` (PowerShell) o `~/.local/bin/noether doctor` (macOS/Linux).
+Pass `--target <dir>` for Cursor, Windsurf, or OpenCode, and `--uninstall` to remove. The installer backs up prior versions and stops if it finds an unowned or modified copy.
 
 <details>
-<summary><strong>Copia manual o instalación solo del CLI con pip</strong></summary>
+<summary>Manual copy or pip CLI-only install</summary>
 
-- **Copia manual:** copia la carpeta completa [skills/noether](skills/noether) (conservando juntos `SKILL.md` y `scripts/noether.py`) al directorio de skills de tu agente.
-- **Solo CLI con pip:** `python -m pip install git+https://github.com/fbientrigo/noether.git` (el paquete se llama `noether-skill`; el nombre `noether` en PyPI pertenece a otro proyecto).
+- Copy [skills/noether](skills/noether) (keeping `SKILL.md` and `scripts/noether.py` together) into your agent's skills directory.
+- For the CLI only: `python -m pip install git+https://github.com/fbientrigo/noether.git` (package name `noether-skill`; `noether` on PyPI is a separate project).
 
 </details>
 
-## Primer uso y comandos
+## Commands
 
-Abre una sesión nueva en tu proyecto y prueba con una tarea acotada:
+Invoke with `/` in Claude Code and `agy`, `$` in Codex, or `/skill:` in Pi:
 
-> Usa Noether para corregir el cálculo del IVA. Conserva las reglas de redondeo y los tests actuales. Antes de editar, muéstrame el plan y cómo vas a comprobar el resultado.
-
-| Asistente | Invocación | Carpeta predeterminada |
-| --- | --- | --- |
-| Claude Code | `/noether` | `~/.claude/skills/noether` |
-| Antigravity CLI (`agy`) | `/noether` | `~/.gemini/config/skills/noether` |
-| Codex | `$noether` | `~/.agents/skills/noether` |
-| Pi | `/skill:noether` | `~/.agents/skills/noether` |
-| Otros (Cursor, Windsurf, OpenCode) | Según el agente o apuntando a `SKILL.md` | Ruta `--target` o copia manual |
-
-### Comandos
-
-En Claude Code y `agy` se invocan con `/`, en Codex con `$` y en Pi con `/skill:`:
-
-| Comando | Qué hace |
+| Command | Purpose |
 | --- | --- |
-| `/noether` | Flujo completo guiado. Acepta subcomandos: `init`, `align`, `build`, `audit`, `brief`, `challenge`, `status`, `night`, `help`, `off`. |
-| `/noether-interview` | Entrevista y triage de solo lectura (`Outcome`, `Evidence`, `Boundary`, `Check`, `Decision`) sin crear tarea ni editar archivos. |
-| `/noether-audit` | Prepara o ejecuta una auditoría independiente en sesión limpia y guarda `04_AUDIT_REPORT.md` (compacta en modo `local`). |
-| `/noether-brief` | Genera el resumen independiente `delta` o `system` en `05_BRIEF.md` y ejecuta `noether validate`. |
-| `/noether-night` | Configura y coordina una sesión nocturna con presupuesto explícito (`--timeout`, `--max-calls`, `--reserve`). |
-| `/noether-help` | Tarjeta rápida de solo lectura con comandos, perfiles y pasos. |
+| `/noether` | Guided workflow (`init`, `align`, `build`, `audit`, `brief`, `challenge`, `status`, `night`, `help`, `off`). |
+| `/noether-interview` | Read-only interview and triage (`Outcome`, `Evidence`, `Boundary`, `Check`, `Decision`) without creating a task. |
+| `/noether-audit` | Prepare or run a clean-session audit and save `04_AUDIT_REPORT.md` (compact in `local` mode). |
+| `/noether-brief` | Generate a `delta` or `system` brief in `05_BRIEF.md` and run `noether validate`. |
+| `/noether-night` | Run a metered overnight session with `--timeout`, `--max-calls`, and `--reserve`. |
+| `/noether-help` | Read-only quick reference of commands and profiles. |
 
-## Control desde la terminal
-
-```sh
-noether init --task iva
-# Completa .noether/iva/01_CONTRACT.md con objetivo, criterios, rutas protegidas e INV-01.
-noether align --task iva
-noether approve --task iva
-noether build --task iva
-```
-
-El constructor trabaja en `.noether/iva/worktree` (rama `feat/iva`). Al terminar, vuelve a la raíz original:
+### Terminal workflow
 
 ```sh
-noether run --task iva -- python -m unittest discover -s tests
-noether audit --task iva
-noether brief --task iva --style delta
-noether validate --task iva
+noether init --task vat
+# Fill .noether/vat/01_CONTRACT.md with goal, checks, protected paths, and INV-01.
+noether align --task vat
+noether approve --task vat
+noether build --task vat
+noether run --task vat -- python -m unittest discover -s tests
+noether audit --task vat
+noether brief --task vat --style delta
+noether validate --task vat
 ```
 
-Con `--agent codex|claude|agy|pi|opencode` en `build`, `audit` o `brief` se lanza el CLI elegido (revisa siempre qué archivos compartes y evita secretos en argumentos/registros). En modelos locales de 8k–16k pasa `--compact` a `audit` o `brief`, o activa `execution=local`. Consulta [docs/workflow.md](docs/workflow.md) para el modo científico (`--mode scientific`) y revisión de alto riesgo.
+Add `--agent codex|claude|agy|pi|opencode` on `build`, `audit`, or `brief` to invoke a CLI directly, or `--compact` for 8k-16k local models. See [docs/workflow.md](docs/workflow.md) for `--mode scientific`, `night` budgets, `challenge`, and Codex token measurement (`scripts/measure_codex.py`).
 
-<details>
-<summary><strong>Modos, sesiones nocturnas y medición de tokens en Codex</strong></summary>
+## When to skip
 
-```sh
-# Perfiles: lite, standard (predeterminado / alias medium), full. Ejecución: parallel o local.
-noether config --scope personal --profile standard
-noether config --scope project --execution local --profile full
-noether config --scope project --role builder --model gpt-6.3-astra --effort medium
-noether config --show
+Use Noether for changes with invariants that cannot break (billing, scientific scripts, migrations, auth), architecture triage under scope pressure, or experiments that need an audit trail. Skip it for one-line fixes, routine questions, and throwaway prototypes.
 
-# Sesión nocturna con presupuesto acotado (12 comandos, 6 h, 3 reservados para cierre con --closing)
-noether night --profile standard --timeout 21600 --max-calls 12 --reserve 3 --start
-noether night --timeout 3600 -- python -m unittest discover -s tests -q
-
-# Registrar alternativas sin abrir ramas
-noether challenge --task iva --idea "Redondear al final" --cost "2 pruebas" --falsify "El error aumenta"
-```
-
-Los límites de `night` aplican únicamente a comandos envueltos por `night`; no miden tokens del proveedor ni GPU. Para medir tokens de Codex posteriormente:
-
-```powershell
-noether night --timeout 180 -- codex.cmd exec --ephemeral --sandbox read-only --json "Solo entrevista. ¿Qué comprobarías antes de cambiar el redondeo?" > sesion.jsonl
-python scripts/measure_codex.py sesion.jsonl
-```
-
-</details>
-
-## Cuándo usarlo y cuándo saltarlo
-
-- **Úsalo** en cambios con invariantes que no pueden romperse (facturación, datos científicos, migraciones, permisos), decisiones de arquitectura con presión de alcance, o experimentos reproducibles que requieran auditoría independiente.
-- **Sáltalo** en preguntas rápidas, correcciones triviales de una línea o prototipos desechables donde un contrato y un worktree son burocracia innecesaria.
-
-## Desarrollo
+## Development
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions ejecuta la suite en Windows, macOS y Linux con Python 3.10 y 3.12. Para distribuir solo la skill, conserva la carpeta completa [skills/noether](skills/noether) incluido su motor.
+GitHub Actions runs this suite on Windows, macOS, and Linux across Python 3.10 and 3.12. Bug reports, counterexamples, and broader benchmarks are welcome via issues or pull requests.
 
-Si pruebas Noether en benchmarks más exigentes o encuentras contraejemplos, abre un issue o pull request.
-
-[Licencia MIT](LICENSE)
+[MIT License](LICENSE)
